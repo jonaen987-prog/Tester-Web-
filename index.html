@@ -64,8 +64,8 @@
         <div class="field">
           <label>Model</label>
           <select id="modelSelect" onchange="toggleCustom()">
-            <option value="openai/gpt-5-image-mini">openai/gpt-5-image-mini (~₹4.99)</option>
             <option value="google/gemini-2.5-flash-image">google/gemini-2.5-flash-image (~₹3.87)</option>
+            <option value="openai/gpt-5-image-mini">openai/gpt-5-image-mini (~₹4.99)</option>
             <option value="custom">Custom model ID...</option>
           </select>
           <input type="text" id="customModel" class="hidden" style="margin-top:8px" placeholder="provider/model" />
@@ -126,17 +126,24 @@
       return sel === 'custom' ? document.getElementById('customModel').value.trim() : sel;
     }
 
-    function extractUrl(data) {
-      if (!data) return null;
-      if (typeof data.url === 'string') return data.url;
-      if (Array.isArray(data.data) && data.data[0]?.url) return data.data[0].url;
-      if (Array.isArray(data.data) && data.data[0]?.b64_json) {
-        return `data:image/png;base64,${data.data[0].b64_json}`;
+    function extractUrl(res) {
+      if (!res) return null;
+      // Velona nested structure: res.data.images[0].url or b64_json
+      const imgObj = res?.data?.images?.[0] || res?.images?.[0];
+      if (imgObj) {
+        if (typeof imgObj === 'string') {
+          return imgObj.startsWith('data:') ? imgObj : `data:image/png;base64,${imgObj}`;
+        }
+        if (imgObj.url) return imgObj.url;
+        if (imgObj.b64_json) {
+          const mime = imgObj.media_type || 'image/png';
+          return `data:${mime};base64,${imgObj.b64_json}`;
+        }
       }
-      if (Array.isArray(data.images) && data.images[0]?.url) return data.images[0].url;
-      if (Array.isArray(data.images) && typeof data.images[0] === 'string') {
-        return data.images[0].startsWith('data:') ? data.images[0] : `data:image/png;base64,${data.images[0]}`;
-      }
+      // OpenAI standard fallback
+      if (res?.data?.[0]?.url) return res.data[0].url;
+      if (res?.data?.[0]?.b64_json) return `data:image/png;base64,${res.data[0].b64_json}`;
+      if (typeof res.url === 'string') return res.url;
       return null;
     }
 
@@ -158,7 +165,7 @@
       btn.disabled = true;
       dlBtn.classList.add('hidden');
       status.textContent = 'Rendering...';
-      stage.innerHTML = '<span style="color:var(--muted)">Calling /gateway/v1/images/render...</span>';
+      stage.innerHTML = '<span style="color:var(--muted)">Generating image...</span>';
 
       try {
         const res = await fetch('/api/render', {
@@ -180,7 +187,8 @@
           stage.innerHTML = `<img src="${url}" alt="Rendered output" />`;
           dlBtn.href = url;
           dlBtn.classList.remove('hidden');
-          status.textContent = 'Done';
+          const cost = data?.meta?.billed_usd ? ` • $${data.meta.billed_usd}` : '';
+          status.textContent = `Done${cost}`;
         } else {
           stage.innerHTML = `<pre style="text-align:left;font-size:0.8rem;color:#cbd5e1;overflow:auto;max-width:100%">${JSON.stringify(data, null, 2)}</pre>`;
           status.textContent = 'Response received';
