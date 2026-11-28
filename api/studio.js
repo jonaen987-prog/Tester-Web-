@@ -6,14 +6,15 @@ export default async function handler(req, res) {
   try {
     const {
       provider = 'velona', // 'velona' | 'indos'
-      mode = 'image',     // 'image' | 'chat'
+      mode = 'image',     // 'image' | 'chat' | 'video_create' | 'video_status' | 'video_content' | 'video_delete'
       model,
       prompt,
       messages,
       config = {},
       image,
       stream = false,
-      customKey
+      customKey,
+      video = {}
     } = req.body || {};
 
     const isIndos = provider === 'indos';
@@ -38,9 +39,8 @@ export default async function handler(req, res) {
     // 1. IMAGE GENERATION / EDITING
     if (mode === 'image') {
       if (isIndos) {
-        // Indos: POST https://api.indos.tech/v1/images/generations
         const indosPayload = {
-          model: model || 'openrouter/meta/muse-image',
+          model: model || 'openai/gpt-image-1',
           prompt,
           n: Number(config?.count) || 1,
           size: config?.size || '1024x1024'
@@ -57,11 +57,7 @@ export default async function handler(req, res) {
 
         const rawText = await upstream.text();
         let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch {
-          data = { raw: rawText };
-        }
+        try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
 
         if (!upstream.ok) {
           return res.status(upstream.status).json({
@@ -71,7 +67,6 @@ export default async function handler(req, res) {
         }
         return res.status(200).json(data);
       } else {
-        // Velona: POST https://velona.in/gateway/v1/images/render
         const velonaPayload = {
           model: model || 'google/gemini-2.5-flash-image',
           prompt,
@@ -96,11 +91,7 @@ export default async function handler(req, res) {
 
         const rawText = await upstream.text();
         let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch {
-          data = { raw: rawText };
-        }
+        try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
 
         if (!upstream.ok) {
           return res.status(upstream.status).json({
@@ -112,7 +103,103 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2. CHAT / MULTIMODAL / VIDEO-PROMPT COMPLETION
+    // 2. ASYNC VIDEO JOBS (Indos /v1/videos)
+    if (mode === 'video_create') {
+      const videoPayload = {
+        model: model || 'xai/grok-imagine-video-1.5',
+        prompt,
+        seconds: Number(video?.seconds) || 5,
+        resolution: video?.resolution || '480p',
+        aspect_ratio: video?.aspect_ratio || '16:9'
+      };
+      if (video?.input_reference) {
+        videoPayload.input_reference = video.input_reference;
+      }
+
+      const upstream = await fetch('https://api.indos.tech/v1/videos', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(videoPayload)
+      });
+
+      const rawText = await upstream.text();
+      let data;
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
+
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({
+          error: data?.error?.message || data?.message || 'Video job creation failed',
+          details: data
+        });
+      }
+      return res.status(200).json(data);
+    }
+
+    if (mode === 'video_status') {
+      const jobId = encodeURIComponent(video?.jobId || '');
+      const upstream = await fetch(`https://api.indos.tech/v1/videos/${jobId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'x-api-key': apiKey
+        }
+      });
+      const rawText = await upstream.text();
+      let data;
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({
+          error: data?.error?.message || data?.message || 'Video status check failed',
+          details: data
+        });
+      }
+      return res.status(200).json(data);
+    }
+
+    if (mode === 'video_content') {
+      const jobId = encodeURIComponent(video?.jobId || '');
+      const upstream = await fetch(`https://api.indos.tech/v1/videos/${jobId}/content`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'x-api-key': apiKey
+        }
+      });
+      if (!upstream.ok) {
+        const errText = await upstream.text();
+        return res.status(upstream.status).json({ error: errText || 'Failed to fetch video content' });
+      }
+      const arrBuf = await upstream.arrayBuffer();
+      const base64Video = Buffer.from(arrBuf).toString('base64');
+      const mimeType = upstream.headers.get('content-type') || 'video/mp4';
+      return res.status(200).json({
+        data_url: `data:${mimeType};base64,${base64Video}`,
+        mime_type: mimeType
+      });
+    }
+
+    if (mode === 'video_delete') {
+      const jobId = encodeURIComponent(video?.jobId || '');
+      const upstream = await fetch(`https://api.indos.tech/v1/videos/${jobId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'x-api-key': apiKey
+        }
+      });
+      const rawText = await upstream.text();
+      let data;
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({
+          error: data?.error?.message || data?.message || 'Delete failed (provider may not support delete)',
+          details: data
+        });
+      }
+      return res.status(200).json(data);
+    }
+
+    // 3. CHAT / MULTIMODAL / VIDEO-PROMPT COMPLETION
     if (mode === 'chat') {
       const targetUrl = isIndos
         ? 'https://api.indos.tech/v1/chat/completions'
@@ -122,7 +209,6 @@ export default async function handler(req, res) {
         ? messages
         : [{ role: 'user', content: prompt || 'Hello!' }];
 
-      // If reference image uploaded in chat mode, attach multimodal content if supported
       if (image && image.data_url && builtMessages.length > 0) {
         const lastIdx = builtMessages.length - 1;
         const lastMsg = builtMessages[lastIdx];
@@ -169,11 +255,7 @@ export default async function handler(req, res) {
 
       const rawText = await upstream.text();
       let data;
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = { raw: rawText };
-      }
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
 
       if (!upstream.ok) {
         return res.status(upstream.status).json({
