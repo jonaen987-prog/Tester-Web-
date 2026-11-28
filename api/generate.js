@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const baseUrl = 'https://velona.in/v1';
+    const baseUrl = 'https://velona.in/gateway/v1';
     const headers = {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`
