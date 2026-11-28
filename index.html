@@ -3,116 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velona Image Render & Edit Studio</title>
+  <title>Velona + Indos Unified AI Studio</title>
   <style>
     :root {
       --bg: #090b10;
       --card: #121622;
+      --card-2: #181e2e;
       --border: #242b3d;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #f97316;
       --accent-hover: #ea580c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
-    .wrap { max-width: 1020px; margin: 0 auto; display: grid; gap: 20px; }
-    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .top h1 { font-size: 1.35rem; }
-    .badge { font-size: 0.78rem; color: var(--accent); background: rgba(249,115,22,0.14); border: 1px solid rgba(249,115,22,0.35); padding: 5px 12px; border-radius: 999px; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
-    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 22px 16px 50px; }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; background: var(--card); border: 1px solid var(--border);
+      padding: 14px 18px; border-radius: 14px;
+    }
+    .top h1 { font-size: 1.25rem; }
+    .top-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.78rem; color: var(--accent); background: var(--accent-soft);
+      border: 1px solid rgba(249,115,22,0.35); padding: 5px 12px; border-radius: 999px; font-weight: 600;
+    }
+    .tabs {
+      display: flex; gap: 6px; background: var(--card); border: 1px solid var(--border);
+      padding: 5px; border-radius: 12px; width: fit-content;
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted); padding: 9px 16px;
+      border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: grid; gap: 14px;
+    }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     input, select, textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
       border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 95px; resize: vertical; }
+    textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .upload-box {
       background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
       padding: 10px; display: grid; gap: 8px;
     }
-    .upload-preview-wrap { display: flex; align-items: center; gap: 10px; }
-    .upload-preview-wrap img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .upload-preview { display: flex; align-items: center; gap: 10px; }
+    .upload-preview img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     .btn {
       background: var(--accent); color: #fff; border: none; border-radius: 10px;
-      padding: 12px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      padding: 12px 16px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-ghost {
-      background: #1a2133; color: var(--text); border: 1px solid var(--border);
+    .btn-sm {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer;
     }
     .stage {
-      min-height: 390px; background: var(--bg); border: 1px dashed var(--border);
+      min-height: 400px; background: var(--bg); border: 1px dashed var(--border);
       border-radius: 12px; display: grid; place-items: center; padding: 16px; text-align: center;
     }
-    .stage img { max-width: 100%; max-height: 450px; border-radius: 10px; }
+    .stage img { max-width: 100%; max-height: 460px; border-radius: 10px; }
+    .chat-log {
+      min-height: 360px; max-height: 460px; overflow-y: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg { max-width: 84%; padding: 10px 14px; border-radius: 11px; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.assistant { align-self: flex-start; background: var(--card-2); border: 1px solid var(--border); text-align: left; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .status { font-size: 0.82rem; color: var(--muted); }
     .dl {
-      background: #1a2133; color: var(--text); border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
       text-decoration: none; padding: 8px 14px; border-radius: 9px; font-size: 0.84rem; font-weight: 500;
     }
     .dl:hover { border-color: var(--accent); }
     .hidden { display: none !important; }
+    pre.raw-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 0.78rem; color: #cbd5e1; text-align: left;
+      overflow: auto; max-height: 320px; width: 100%; white-space: pre-wrap; word-break: break-word;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>Velona Image Render & Edit Studio</h1>
-      <span class="badge">/gateway/v1/images/render</span>
+      <div>
+        <h1>Velona + Indos Unified Studio</h1>
+        <p style="font-size:0.82rem;color:var(--muted);">Both Velona &amp; Indos APIs + Image Render/Edit + Chat/Video/Multimodal</p>
+      </div>
+      <div class="top-right">
+        <span class="pill" id="activeEndpointPill">Velona: velona.in/gateway/v1</span>
+      </div>
     </div>
 
-    <div class="grid">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabImageBtn" onclick="switchMode('image')">Image Render &amp; Edit</button>
+      <button class="tab-btn" id="tabChatBtn" onclick="switchMode('chat')">Chat / Video / Multimodal</button>
+    </div>
+
+    <!-- IMAGE MODE -->
+    <div class="grid" id="imagePanel">
       <div class="card">
         <div class="field">
-          <label>Model</label>
-          <select id="modelSelect" onchange="toggleCustom()">
-            <option value="google/gemini-2.5-flash-image" selected>google/gemini-2.5-flash-image (~₹3.87)</option>
-            <option value="openai/gpt-5-image-mini">openai/gpt-5-image-mini (~₹4.99)</option>
-            <option value="custom">Custom model ID...</option>
+          <label>API Provider</label>
+          <select id="imgProvider" onchange="onProviderChange('image')">
+            <option value="velona" selected>Velona API (/gateway/v1/images/render)</option>
+            <option value="indos">Indos API (api.indos.tech/v1/images/generations)</option>
           </select>
-          <input type="text" id="customModel" class="hidden" style="margin-top:8px" placeholder="provider/model" />
         </div>
 
         <div class="field">
-          <label>Upload Reference Photo (for Image Editing)</label>
+          <label>Model</label>
+          <select id="imgModel" onchange="toggleCustom('imgModel', 'imgCustomModel')"></select>
+          <input type="text" id="imgCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/model-id" />
+        </div>
+
+        <div class="field">
+          <label>Upload Photo (for Image Edit)</label>
           <div class="upload-box">
-            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onchange="handleFileChange(this)" />
-            <div class="upload-preview-wrap hidden" id="uploadPreviewWrap">
-              <img id="uploadThumb" alt="Uploaded preview" />
+            <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/webp" onchange="handleImageUpload(this)" />
+            <div class="upload-preview hidden" id="imgUploadPreview">
+              <img id="imgThumb" alt="Uploaded preview" />
               <div style="flex:1;min-width:0;">
-                <div id="uploadFileName" style="font-size:0.78rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
-                <div style="font-size:0.72rem;color:var(--accent);">Image edit mode active</div>
+                <div id="imgFileName" style="font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                <div style="font-size:0.72rem;color:var(--accent);">Reference image attached</div>
               </div>
-              <button type="button" class="btn-ghost" onclick="clearUploadedImage()">Remove</button>
+              <button type="button" class="btn-sm" onclick="clearUploadedImage()">Remove</button>
             </div>
           </div>
         </div>
 
         <div class="field">
-          <label>Prompt (Describe image or how to edit the uploaded photo)</label>
-          <textarea id="promptInput">A red circle on a white background</textarea>
+          <label>Prompt</label>
+          <textarea id="imgPrompt">A red circle on a white background</textarea>
         </div>
 
         <div class="row-2">
           <div class="field">
             <label>Size</label>
-            <select id="sizeInput">
+            <select id="imgSize">
               <option value="1024x1024" selected>1024x1024</option>
               <option value="1536x1024">1536x1024</option>
               <option value="1024x1536">1024x1536</option>
             </select>
           </div>
           <div class="field">
-            <label>Quality</label>
-            <select id="qualityInput">
+            <label>Quality (Velona)</label>
+            <select id="imgQuality">
               <option value="high" selected>high</option>
               <option value="medium">medium</option>
               <option value="low">low</option>
@@ -121,41 +171,161 @@
         </div>
 
         <div class="field">
-          <label>API Key (Optional if VELONA_API_KEY is set in Vercel)</label>
-          <input type="password" id="apiKeyInput" placeholder="Leave blank to use Vercel Env" />
+          <label>API Key Override (Optional — uses VELONA_API_KEY / INDOS_API_KEY from Vercel)</label>
+          <input type="password" id="imgApiKey" placeholder="Leave blank to use Vercel Env" />
         </div>
 
-        <button class="btn" id="renderBtn" onclick="runRender()">Render / Edit Image</button>
+        <button class="btn" id="imgRunBtn" onclick="runImageStudio()">Generate / Edit Image</button>
       </div>
 
       <div class="card">
-        <div class="stage" id="stageBox">
-          <span style="color:var(--muted)">Rendered or edited image will show here.</span>
+        <div class="stage" id="imgStage">
+          <span style="color:var(--muted)">Generated or edited image will appear here.</span>
         </div>
         <div class="foot">
-          <span class="status" id="statusText">Ready</span>
-          <a id="dlBtn" class="dl hidden" download="velona-output.png" target="_blank">Download Image</a>
+          <span class="status" id="imgStatus">Ready</span>
+          <a id="imgDownload" class="dl hidden" download="studio-image.png" target="_blank">Download Image</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT / VIDEO / MULTIMODAL MODE -->
+    <div class="grid hidden" id="chatPanel">
+      <div class="card">
+        <div class="field">
+          <label>API Provider</label>
+          <select id="chatProvider" onchange="onProviderChange('chat')">
+            <option value="indos" selected>Indos API (api.indos.tech/v1/chat/completions)</option>
+            <option value="velona">Velona API (/gateway/v1/chat/completions)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Model</label>
+          <select id="chatModel" onchange="toggleCustom('chatModel', 'chatCustomModel')"></select>
+          <input type="text" id="chatCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/model-id" />
+        </div>
+
+        <div class="field">
+          <label>Optional Reference Photo</label>
+          <input type="file" id="chatFileInput" accept="image/png,image/jpeg,image/webp" onchange="handleImageUpload(this)" />
+          <div id="chatAttachInfo" class="status" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="field">
+          <label>Prompt / Message</label>
+          <textarea id="chatPrompt" placeholder="Ask a question or describe a video / scene..."></textarea>
+        </div>
+
+        <div class="row-2">
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.84rem;color:var(--muted);">
+            <input type="checkbox" id="chatStream" checked style="width:auto;" />
+            <span>Stream</span>
+          </label>
+          <button type="button" class="btn-sm" onclick="clearChatLog()">Clear Chat</button>
+        </div>
+
+        <div class="field">
+          <label>API Key Override (Optional)</label>
+          <input type="password" id="chatApiKey" placeholder="Leave blank to use Vercel Env" />
+        </div>
+
+        <button class="btn" id="chatRunBtn" onclick="runChatStudio()">Send Request</button>
+      </div>
+
+      <div class="card">
+        <div class="chat-log" id="chatLog">
+          <div style="color:var(--muted);margin:auto;text-align:center;">
+            Select Indos or Velona models (including Muse Image, Wan 3.0 Video, Gemini Omni Flash 1.1, Grok Imagine Video 1.5, DeepSeek V4 Flash, Gemini 2.5 Flash Image, GPT-5 Image Mini).
+          </div>
+        </div>
+        <div class="foot">
+          <span class="status" id="chatStatus">Ready</span>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    let uploadedDataUrl = '';
-    let uploadedRawBase64 = '';
-    let uploadedMimeType = 'image/png';
+    const IMAGE_MODELS = {
+      velona: [
+        { value: 'google/gemini-2.5-flash-image', label: 'google/gemini-2.5-flash-image (~₹3.87/img)' },
+        { value: 'openai/gpt-5-image-mini', label: 'openai/gpt-5-image-mini (~₹4.99/img)' },
+        { value: 'custom', label: 'Custom Model ID...' }
+      ],
+      indos: [
+        { value: 'openrouter/meta/muse-image', label: 'openrouter/meta/muse-image (Muse Image)' },
+        { value: 'custom', label: 'Custom Model ID...' }
+      ]
+    };
 
-    function toggleCustom() {
-      const sel = document.getElementById('modelSelect').value;
-      document.getElementById('customModel').classList.toggle('hidden', sel !== 'custom');
+    const CHAT_MODELS = {
+      indos: [
+        { value: 'Alibaba/wan3.0-video', label: 'Alibaba/wan3.0-video (Wan 3.0)' },
+        { value: 'gemini/gemini-omni-1.1-flash', label: 'gemini/gemini-omni-1.1-flash (Gemini Omni Flash 1.1)' },
+        { value: 'xai/grok-imagine-video-1.5', label: 'xai/grok-imagine-video-1.5 (Grok Imagine Video 1.5)' },
+        { value: 'openrouter/meta/muse-image', label: 'openrouter/meta/muse-image (Muse Image)' },
+        { value: 'deepseek/deepseek-v4-flash', label: 'deepseek/deepseek-v4-flash' },
+        { value: 'Sarvam/sarvam-105b', label: 'Sarvam/sarvam-105b' },
+        { value: 'custom', label: 'Custom Model ID...' }
+      ],
+      velona: [
+        { value: 'deepseek/deepseek-v4-flash', label: 'deepseek/deepseek-v4-flash' },
+        { value: 'google/gemini-2.5-flash-image', label: 'google/gemini-2.5-flash-image' },
+        { value: 'openai/gpt-5-image-mini', label: 'openai/gpt-5-image-mini' },
+        { value: 'custom', label: 'Custom Model ID...' }
+      ]
+    };
+
+    let currentMode = 'image';
+    let uploadedImage = null; // { data_url, base64, mime_type, name }
+    let chatMessages = [];
+
+    function populateModelSelect(selectId, list) {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = list.map(m => `<option value="${escapeAttr(m.value)}">${escapeHtml(m.label)}</option>`).join('');
     }
 
-    function getModel() {
-      const sel = document.getElementById('modelSelect').value;
-      return sel === 'custom' ? document.getElementById('customModel').value.trim() : sel;
+    function onProviderChange(section) {
+      if (section === 'image') {
+        const prov = document.getElementById('imgProvider').value;
+        populateModelSelect('imgModel', IMAGE_MODELS[prov]);
+        toggleCustom('imgModel', 'imgCustomModel');
+        if (currentMode === 'image') {
+          document.getElementById('activeEndpointPill').textContent =
+            prov === 'indos' ? 'Indos: api.indos.tech/v1/images/generations' : 'Velona: velona.in/gateway/v1/images/render';
+        }
+      } else {
+        const prov = document.getElementById('chatProvider').value;
+        populateModelSelect('chatModel', CHAT_MODELS[prov]);
+        toggleCustom('chatModel', 'chatCustomModel');
+        if (currentMode === 'chat') {
+          document.getElementById('activeEndpointPill').textContent =
+            prov === 'indos' ? 'Indos: api.indos.tech/v1/chat/completions' : 'Velona: velona.in/gateway/v1/chat/completions';
+        }
+      }
     }
 
-    function fileToCleanJpegOrPngDataUrl(file, maxDim = 1536) {
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabImageBtn').classList.toggle('active', mode === 'image');
+      document.getElementById('tabChatBtn').classList.toggle('active', mode === 'chat');
+      document.getElementById('imagePanel').classList.toggle('hidden', mode !== 'image');
+      document.getElementById('chatPanel').classList.toggle('hidden', mode !== 'chat');
+      onProviderChange(mode);
+    }
+
+    function toggleCustom(selectId, inputId) {
+      const val = document.getElementById(selectId).value;
+      document.getElementById(inputId).classList.toggle('hidden', val !== 'custom');
+    }
+
+    function getModel(selectId, customId) {
+      const val = document.getElementById(selectId).value;
+      return val === 'custom' ? document.getElementById(customId).value.trim() : val;
+    }
+
+    function processFileToDataUrl(file, maxDim = 1536) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -164,70 +334,61 @@
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
-              const scale = Math.min(maxDim / w, maxDim / h);
-              w = Math.round(w * scale);
-              h = Math.round(h * scale);
+              const s = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
             }
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-            const dataUrl = canvas.toDataURL(outMime, 0.92);
-            resolve({ dataUrl, mimeType: outMime });
+            const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const dataUrl = canvas.toDataURL(mime, 0.92);
+            resolve({
+              data_url: dataUrl,
+              base64: dataUrl.split(',')[1] || '',
+              mime_type: mime,
+              name: file.name
+            });
           };
-          img.onerror = () => reject(new Error('Could not decode uploaded image'));
+          img.onerror = () => reject(new Error('Invalid image file'));
           img.src = reader.result;
         };
-        reader.onerror = () => reject(new Error('Could not read uploaded file'));
+        reader.onerror = () => reject(new Error('Failed to read file'));
         reader.readAsDataURL(file);
       });
     }
 
-    async function handleFileChange(inputEl) {
+    async function handleImageUpload(inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
       try {
-        const processed = await fileToCleanJpegOrPngDataUrl(file);
-        uploadedDataUrl = processed.dataUrl;
-        uploadedMimeType = processed.mimeType;
-        uploadedRawBase64 = processed.dataUrl.split(',')[1] || '';
-
-        document.getElementById('uploadThumb').src = uploadedDataUrl;
-        document.getElementById('uploadFileName').textContent = file.name;
-        document.getElementById('uploadPreviewWrap').classList.remove('hidden');
-
-        const promptEl = document.getElementById('promptInput');
-        if (promptEl.value.trim() === 'A red circle on a white background') {
-          promptEl.value = 'Change the background to a clean studio scene while keeping the main subject sharp and natural';
-        }
-      } catch (err) {
-        alert(err.message);
-        clearUploadedImage();
+        uploadedImage = await processFileToDataUrl(file);
+        document.getElementById('imgThumb').src = uploadedImage.data_url;
+        document.getElementById('imgFileName').textContent = uploadedImage.name;
+        document.getElementById('imgUploadPreview').classList.remove('hidden');
+        document.getElementById('chatAttachInfo').textContent = `Attached: ${uploadedImage.name}`;
+      } catch (e) {
+        alert(e.message);
       }
     }
 
     function clearUploadedImage() {
-      uploadedDataUrl = '';
-      uploadedRawBase64 = '';
-      uploadedMimeType = 'image/png';
-      document.getElementById('fileInput').value = '';
-      document.getElementById('uploadPreviewWrap').classList.add('hidden');
+      uploadedImage = null;
+      document.getElementById('imgFileInput').value = '';
+      document.getElementById('chatFileInput').value = '';
+      document.getElementById('imgUploadPreview').classList.add('hidden');
+      document.getElementById('chatAttachInfo').textContent = '';
     }
 
-    function extractUrl(res) {
+    function extractImageUrl(res) {
       if (!res) return null;
-      const imgObj = res?.data?.images?.[0] || res?.images?.[0];
-      if (imgObj) {
-        if (typeof imgObj === 'string') {
-          return imgObj.startsWith('data:') ? imgObj : `data:image/png;base64,${imgObj}`;
-        }
-        if (imgObj.url) return imgObj.url;
-        if (imgObj.b64_json) {
-          const mime = imgObj.media_type || 'image/png';
-          return `data:${mime};base64,${imgObj.b64_json}`;
-        }
+      const nested = res?.data?.images?.[0] || res?.images?.[0];
+      if (nested) {
+        if (typeof nested === 'string') return nested.startsWith('data:') ? nested : `data:image/png;base64,${nested}`;
+        if (nested.url) return nested.url;
+        if (nested.b64_json) return `data:${nested.media_type || 'image/png'};base64,${nested.b64_json}`;
       }
       if (res?.data?.[0]?.url) return res.data[0].url;
       if (res?.data?.[0]?.b64_json) return `data:image/png;base64,${res.data[0].b64_json}`;
@@ -235,69 +396,173 @@
       return null;
     }
 
-    async function runRender() {
-      const model = getModel();
-      const prompt = document.getElementById('promptInput').value.trim();
-      const size = document.getElementById('sizeInput').value;
-      const quality = document.getElementById('qualityInput').value;
-      const customKey = document.getElementById('apiKeyInput').value.trim();
+    async function runImageStudio() {
+      const provider = document.getElementById('imgProvider').value;
+      const model = getModel('imgModel', 'imgCustomModel');
+      const prompt = document.getElementById('imgPrompt').value.trim();
+      const size = document.getElementById('imgSize').value;
+      const quality = document.getElementById('imgQuality').value;
+      const customKey = document.getElementById('imgApiKey').value.trim();
 
       if (!model) return alert('Enter a model ID');
       if (!prompt) return alert('Enter a prompt');
 
-      const btn = document.getElementById('renderBtn');
-      const stage = document.getElementById('stageBox');
-      const status = document.getElementById('statusText');
-      const dlBtn = document.getElementById('dlBtn');
+      const btn = document.getElementById('imgRunBtn');
+      const stage = document.getElementById('imgStage');
+      const status = document.getElementById('imgStatus');
+      const dl = document.getElementById('imgDownload');
 
       btn.disabled = true;
-      dlBtn.classList.add('hidden');
-      status.textContent = uploadedDataUrl ? 'Editing image...' : 'Rendering image...';
-      stage.innerHTML = '<span style="color:var(--muted)">Processing request via Velona gateway...</span>';
+      dl.classList.add('hidden');
+      status.textContent = `Calling ${provider} (${model})...`;
+      stage.innerHTML = '<span style="color:var(--muted)">Generating image...</span>';
 
       try {
-        const bodyPayload = {
-          model,
-          prompt,
-          config: { size, quality, count: 1 },
-          customKey
-        };
-
-        if (uploadedDataUrl) {
-          bodyPayload.image = {
-            data_url: uploadedDataUrl,
-            base64: uploadedRawBase64,
-            mime_type: uploadedMimeType
-          };
-        }
-
-        const res = await fetch('/api/render', {
+        const res = await fetch('/api/studio', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(bodyPayload)
+          body: JSON.stringify({
+            provider,
+            mode: 'image',
+            model,
+            prompt,
+            config: { size, quality, count: 1 },
+            image: uploadedImage,
+            customKey
+          })
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Render/edit request failed');
+        if (!res.ok) throw new Error(data.error || 'Image request failed');
 
-        const url = extractUrl(data);
-        if (url) {
-          stage.innerHTML = `<img src="${url}" alt="Output image" />`;
-          dlBtn.href = url;
-          dlBtn.classList.remove('hidden');
-          const cost = data?.meta?.billed_usd ? ` • $${data.meta.billed_usd}` : '';
-          status.textContent = `Done${cost}`;
+        const imgUrl = extractImageUrl(data);
+        if (imgUrl) {
+          stage.innerHTML = `<img src="${imgUrl}" alt="Result image" />`;
+          dl.href = imgUrl;
+          dl.classList.remove('hidden');
+          status.textContent = `Completed (${provider} • ${model})`;
         } else {
-          stage.innerHTML = `<pre style="text-align:left;font-size:0.8rem;color:#cbd5e1;overflow:auto;max-width:100%">${JSON.stringify(data, null, 2)}</pre>`;
+          stage.innerHTML = `<pre class="raw-box">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
           status.textContent = 'Response received';
         }
       } catch (err) {
-        stage.innerHTML = `<span style="color:#f87171">${err.message}</span>`;
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
         status.textContent = 'Error';
       } finally {
         btn.disabled = false;
       }
     }
+
+    async function runChatStudio() {
+      const provider = document.getElementById('chatProvider').value;
+      const model = getModel('chatModel', 'chatCustomModel');
+      const prompt = document.getElementById('chatPrompt').value.trim();
+      const stream = document.getElementById('chatStream').checked;
+      const customKey = document.getElementById('chatApiKey').value.trim();
+
+      if (!model) return alert('Enter a model ID');
+      if (!prompt && !uploadedImage) return alert('Enter a prompt');
+
+      document.getElementById('chatPrompt').value = '';
+      chatMessages.push({ role: 'user', content: prompt || '[Image attached]' });
+      chatMessages.push({ role: 'assistant', content: '' });
+      const aiIdx = chatMessages.length - 1;
+      renderChatLog();
+
+      const btn = document.getElementById('chatRunBtn');
+      const status = document.getElementById('chatStatus');
+      btn.disabled = true;
+      status.textContent = `Sending to ${provider} (${model})...`;
+
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider,
+            mode: 'chat',
+            model,
+            messages: chatMessages.slice(0, -1).map(m => ({ role: m.role, content: m.content })),
+            image: uploadedImage,
+            stream,
+            customKey
+          })
+        });
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || 'Chat request failed');
+        }
+
+        if (stream && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '';
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              const t = line.trim();
+              if (!t.startsWith('data:')) continue;
+              const rawPayload = t.slice(5).trim();
+              if (rawPayload === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(rawPayload);
+                const delta = parsed?.choices?.[0]?.delta?.content || '';
+                if (delta) {
+                  chatMessages[aiIdx].content += delta;
+                  renderChatLog();
+                }
+              } catch (_) {}
+            }
+          }
+          if (!chatMessages[aiIdx].content) chatMessages[aiIdx].content = '(Stream complete)';
+        } else {
+          const data = await res.json();
+          chatMessages[aiIdx].content = data?.choices?.[0]?.message?.content || JSON.stringify(data, null, 2);
+        }
+        status.textContent = `Done (${provider})`;
+      } catch (err) {
+        chatMessages[aiIdx].content = `Error: ${err.message}`;
+        status.textContent = 'Error';
+      } finally {
+        btn.disabled = false;
+        renderChatLog();
+      }
+    }
+
+    function clearChatLog() {
+      chatMessages = [];
+      renderChatLog();
+    }
+
+    function renderChatLog() {
+      const log = document.getElementById('chatLog');
+      if (chatMessages.length === 0) {
+        log.innerHTML = '<div style="color:var(--muted);margin:auto;text-align:center;">Send a message or prompt to test.</div>';
+        return;
+      }
+      log.innerHTML = chatMessages.map(m =>
+        `<div class="msg ${m.role}">${escapeHtml(m.content || '...')}</div>`
+      ).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function escapeAttr(s) {
+      return String(s).replace(/"/g, '&quot;');
+    }
+
+    onProviderChange('image');
+    onProviderChange('chat');
   </script>
 </body>
 </html>

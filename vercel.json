@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/render.js": {
+    "api/studio.js": {
       "maxDuration": 60
     }
   }
