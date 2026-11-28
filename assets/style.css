@@ -7,7 +7,7 @@
   --muted: #94a3b8;
   --primary: #f97316;
   --primary-hover: #ea580c;
-  --primary-soft: rgba(249, 115, 22, 0.12);
+  --primary-soft: rgba(249, 115, 22, 0.14);
   --radius: 14px;
 }
 
@@ -67,7 +67,6 @@ body {
   padding: 4px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  overflow-x: auto;
 }
 
 .nav-tab {
@@ -79,26 +78,10 @@ body {
   font-size: 0.86rem;
   font-weight: 500;
   cursor: pointer;
-  white-space: nowrap;
 }
 
 .nav-tab:hover { color: var(--text); }
 .nav-tab.active { background: var(--primary); color: #fff; }
-
-.nav-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.region-select {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 9px;
-  padding: 7px 10px;
-  font-size: 0.82rem;
-}
 
 .settings-btn {
   background: var(--surface);
@@ -113,7 +96,7 @@ body {
 .settings-btn:hover { border-color: var(--primary); }
 
 .main-wrap {
-  max-width: 1180px;
+  max-width: 1160px;
   width: 100%;
   margin: 0 auto;
   padding: 24px 20px 60px;
@@ -139,7 +122,7 @@ body {
 .pill-tag {
   background: var(--primary-soft);
   color: var(--primary);
-  border: 1px solid rgba(249, 115, 22, 0.3);
+  border: 1px solid rgba(249, 115, 22, 0.35);
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 0.78rem;
@@ -175,7 +158,7 @@ body {
   font-weight: 500;
 }
 
-select, input[type="text"], input[type="password"], input[type="file"], textarea {
+select, input[type="text"], input[type="password"], textarea {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -189,23 +172,18 @@ select, input[type="text"], input[type="password"], input[type="file"], textarea
 select:focus, input:focus, textarea:focus { border-color: var(--primary); }
 
 textarea {
-  min-height: 110px;
+  min-height: 115px;
   resize: vertical;
   line-height: 1.5;
 }
 
-.row-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.check-inline {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--muted);
+.price-note {
+  font-size: 0.8rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  padding: 8px 12px;
+  border-radius: 9px;
 }
 
 .btn-primary {
@@ -266,7 +244,7 @@ textarea {
   overflow: hidden;
 }
 
-.stage-content img, .stage-content video {
+.stage-content img {
   max-width: 100%;
   max-height: 450px;
   border-radius: 10px;
@@ -284,7 +262,7 @@ textarea {
 .status-badge { font-size: 0.82rem; color: var(--muted); }
 
 .chat-box {
-  height: 410px;
+  height: 390px;
   overflow-y: auto;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -324,9 +302,9 @@ textarea {
   flex-direction: column;
 }
 
-.gallery-card img, .gallery-card video {
+.gallery-card img {
   width: 100%;
-  height: 185px;
+  height: 190px;
   object-fit: cover;
   background: #000;
 }
@@ -378,16 +356,3 @@ textarea {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
-
-pre.code-out {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
-  font-size: 0.8rem;
-  color: #cbd5e1;
-  overflow: auto;
-  max-height: 280px;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
