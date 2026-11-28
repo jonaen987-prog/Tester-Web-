@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velona Image Renderer</title>
+  <title>Velona Image Render & Edit Studio</title>
   <style>
     :root {
       --bg: #090b10;
@@ -16,12 +16,12 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
-    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 20px; }
+    .wrap { max-width: 1020px; margin: 0 auto; display: grid; gap: 20px; }
     .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .top h1 { font-size: 1.35rem; }
     .badge { font-size: 0.78rem; color: var(--accent); background: rgba(249,115,22,0.14); border: 1px solid rgba(249,115,22,0.35); padding: 5px 12px; border-radius: 999px; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
     .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
     input, select, textarea {
@@ -29,19 +29,29 @@
       border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 105px; resize: vertical; }
+    textarea { min-height: 95px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .upload-box {
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
+      padding: 10px; display: grid; gap: 8px;
+    }
+    .upload-preview-wrap { display: flex; align-items: center; gap: 10px; }
+    .upload-preview-wrap img { width: 58px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     .btn {
       background: var(--accent); color: #fff; border: none; border-radius: 10px;
       padding: 12px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      background: #1a2133; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer;
+    }
     .stage {
-      min-height: 380px; background: var(--bg); border: 1px dashed var(--border);
+      min-height: 390px; background: var(--bg); border: 1px dashed var(--border);
       border-radius: 12px; display: grid; place-items: center; padding: 16px; text-align: center;
     }
-    .stage img { max-width: 100%; max-height: 440px; border-radius: 10px; }
+    .stage img { max-width: 100%; max-height: 450px; border-radius: 10px; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .status { font-size: 0.82rem; color: var(--muted); }
     .dl {
@@ -55,7 +65,7 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>Velona Image Render Studio</h1>
+      <h1>Velona Image Render & Edit Studio</h1>
       <span class="badge">/gateway/v1/images/render</span>
     </div>
 
@@ -64,7 +74,7 @@
         <div class="field">
           <label>Model</label>
           <select id="modelSelect" onchange="toggleCustom()">
-            <option value="google/gemini-2.5-flash-image">google/gemini-2.5-flash-image (~₹3.87)</option>
+            <option value="google/gemini-2.5-flash-image" selected>google/gemini-2.5-flash-image (~₹3.87)</option>
             <option value="openai/gpt-5-image-mini">openai/gpt-5-image-mini (~₹4.99)</option>
             <option value="custom">Custom model ID...</option>
           </select>
@@ -72,7 +82,22 @@
         </div>
 
         <div class="field">
-          <label>Prompt</label>
+          <label>Upload Reference Photo (for Image Editing)</label>
+          <div class="upload-box">
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onchange="handleFileChange(this)" />
+            <div class="upload-preview-wrap hidden" id="uploadPreviewWrap">
+              <img id="uploadThumb" alt="Uploaded preview" />
+              <div style="flex:1;min-width:0;">
+                <div id="uploadFileName" style="font-size:0.78rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                <div style="font-size:0.72rem;color:var(--accent);">Image edit mode active</div>
+              </div>
+              <button type="button" class="btn-ghost" onclick="clearUploadedImage()">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Prompt (Describe image or how to edit the uploaded photo)</label>
           <textarea id="promptInput">A red circle on a white background</textarea>
         </div>
 
@@ -100,22 +125,26 @@
           <input type="password" id="apiKeyInput" placeholder="Leave blank to use Vercel Env" />
         </div>
 
-        <button class="btn" id="renderBtn" onclick="runRender()">Render Image</button>
+        <button class="btn" id="renderBtn" onclick="runRender()">Render / Edit Image</button>
       </div>
 
       <div class="card">
         <div class="stage" id="stageBox">
-          <span style="color:var(--muted)">Rendered image will show here.</span>
+          <span style="color:var(--muted)">Rendered or edited image will show here.</span>
         </div>
         <div class="foot">
           <span class="status" id="statusText">Ready</span>
-          <a id="dlBtn" class="dl hidden" download="velona-render.png" target="_blank">Download Image</a>
+          <a id="dlBtn" class="dl hidden" download="velona-output.png" target="_blank">Download Image</a>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    let uploadedDataUrl = '';
+    let uploadedRawBase64 = '';
+    let uploadedMimeType = 'image/png';
+
     function toggleCustom() {
       const sel = document.getElementById('modelSelect').value;
       document.getElementById('customModel').classList.toggle('hidden', sel !== 'custom');
@@ -126,9 +155,69 @@
       return sel === 'custom' ? document.getElementById('customModel').value.trim() : sel;
     }
 
+    function fileToCleanJpegOrPngDataUrl(file, maxDim = 1536) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            const dataUrl = canvas.toDataURL(outMime, 0.92);
+            resolve({ dataUrl, mimeType: outMime });
+          };
+          img.onerror = () => reject(new Error('Could not decode uploaded image'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Could not read uploaded file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileChange(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        const processed = await fileToCleanJpegOrPngDataUrl(file);
+        uploadedDataUrl = processed.dataUrl;
+        uploadedMimeType = processed.mimeType;
+        uploadedRawBase64 = processed.dataUrl.split(',')[1] || '';
+
+        document.getElementById('uploadThumb').src = uploadedDataUrl;
+        document.getElementById('uploadFileName').textContent = file.name;
+        document.getElementById('uploadPreviewWrap').classList.remove('hidden');
+
+        const promptEl = document.getElementById('promptInput');
+        if (promptEl.value.trim() === 'A red circle on a white background') {
+          promptEl.value = 'Change the background to a clean studio scene while keeping the main subject sharp and natural';
+        }
+      } catch (err) {
+        alert(err.message);
+        clearUploadedImage();
+      }
+    }
+
+    function clearUploadedImage() {
+      uploadedDataUrl = '';
+      uploadedRawBase64 = '';
+      uploadedMimeType = 'image/png';
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadPreviewWrap').classList.add('hidden');
+    }
+
     function extractUrl(res) {
       if (!res) return null;
-      // Velona nested structure: res.data.images[0].url or b64_json
       const imgObj = res?.data?.images?.[0] || res?.images?.[0];
       if (imgObj) {
         if (typeof imgObj === 'string') {
@@ -140,7 +229,6 @@
           return `data:${mime};base64,${imgObj.b64_json}`;
         }
       }
-      // OpenAI standard fallback
       if (res?.data?.[0]?.url) return res.data[0].url;
       if (res?.data?.[0]?.b64_json) return `data:image/png;base64,${res.data[0].b64_json}`;
       if (typeof res.url === 'string') return res.url;
@@ -164,27 +252,37 @@
 
       btn.disabled = true;
       dlBtn.classList.add('hidden');
-      status.textContent = 'Rendering...';
-      stage.innerHTML = '<span style="color:var(--muted)">Generating image...</span>';
+      status.textContent = uploadedDataUrl ? 'Editing image...' : 'Rendering image...';
+      stage.innerHTML = '<span style="color:var(--muted)">Processing request via Velona gateway...</span>';
 
       try {
+        const bodyPayload = {
+          model,
+          prompt,
+          config: { size, quality, count: 1 },
+          customKey
+        };
+
+        if (uploadedDataUrl) {
+          bodyPayload.image = {
+            data_url: uploadedDataUrl,
+            base64: uploadedRawBase64,
+            mime_type: uploadedMimeType
+          };
+        }
+
         const res = await fetch('/api/render', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model,
-            prompt,
-            config: { size, quality, count: 1 },
-            customKey
-          })
+          body: JSON.stringify(bodyPayload)
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Render request failed');
+        if (!res.ok) throw new Error(data.error || 'Render/edit request failed');
 
         const url = extractUrl(data);
         if (url) {
-          stage.innerHTML = `<img src="${url}" alt="Rendered output" />`;
+          stage.innerHTML = `<img src="${url}" alt="Output image" />`;
           dlBtn.href = url;
           dlBtn.classList.remove('hidden');
           const cost = data?.meta?.billed_usd ? ` • $${data.meta.billed_usd}` : '';
