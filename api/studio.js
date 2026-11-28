@@ -1,0 +1,191 @@
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const {
+      provider = 'velona', // 'velona' | 'indos'
+      mode = 'image',     // 'image' | 'chat'
+      model,
+      prompt,
+      messages,
+      config = {},
+      image,
+      stream = false,
+      customKey
+    } = req.body || {};
+
+    const isIndos = provider === 'indos';
+    const apiKey =
+      (customKey && customKey.trim()) ||
+      (isIndos ? process.env.INDOS_API_KEY : process.env.VELONA_API_KEY);
+
+    if (!apiKey) {
+      return res.status(401).json({
+        error: isIndos
+          ? 'Indos API key missing. Set INDOS_API_KEY in Vercel or enter it in the UI.'
+          : 'Velona API key missing. Set VELONA_API_KEY in Vercel or enter it in the UI.'
+      });
+    }
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+      ...(isIndos ? { 'x-api-key': apiKey } : {})
+    };
+
+    // 1. IMAGE GENERATION / EDITING
+    if (mode === 'image') {
+      if (isIndos) {
+        // Indos: POST https://api.indos.tech/v1/images/generations
+        const indosPayload = {
+          model: model || 'openrouter/meta/muse-image',
+          prompt,
+          n: Number(config?.count) || 1,
+          size: config?.size || '1024x1024'
+        };
+        if (image && (image.data_url || image.base64)) {
+          indosPayload.image = image.data_url || image.base64;
+        }
+
+        const upstream = await fetch('https://api.indos.tech/v1/images/generations', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(indosPayload)
+        });
+
+        const rawText = await upstream.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = { raw: rawText };
+        }
+
+        if (!upstream.ok) {
+          return res.status(upstream.status).json({
+            error: data?.error?.message || data?.message || 'Indos image API error',
+            details: data
+          });
+        }
+        return res.status(200).json(data);
+      } else {
+        // Velona: POST https://velona.in/gateway/v1/images/render
+        const velonaPayload = {
+          model: model || 'google/gemini-2.5-flash-image',
+          prompt,
+          config: {
+            size: config?.size || '1024x1024',
+            quality: config?.quality || 'high',
+            count: Number(config?.count) || 1
+          }
+        };
+        if (image && (image.data_url || image.base64)) {
+          velonaPayload.image_url = image.data_url;
+          velonaPayload.image_urls = [image.data_url];
+          velonaPayload.input_image = image.data_url;
+          velonaPayload.image = image.data_url;
+        }
+
+        const upstream = await fetch('https://velona.in/gateway/v1/images/render', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(velonaPayload)
+        });
+
+        const rawText = await upstream.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = { raw: rawText };
+        }
+
+        if (!upstream.ok) {
+          return res.status(upstream.status).json({
+            error: data?.error?.message || data?.message || 'Velona render API error',
+            details: data
+          });
+        }
+        return res.status(200).json(data);
+      }
+    }
+
+    // 2. CHAT / MULTIMODAL / VIDEO-PROMPT COMPLETION
+    if (mode === 'chat') {
+      const targetUrl = isIndos
+        ? 'https://api.indos.tech/v1/chat/completions'
+        : 'https://velona.in/gateway/v1/chat/completions';
+
+      let builtMessages = Array.isArray(messages) && messages.length > 0
+        ? messages
+        : [{ role: 'user', content: prompt || 'Hello!' }];
+
+      // If reference image uploaded in chat mode, attach multimodal content if supported
+      if (image && image.data_url && builtMessages.length > 0) {
+        const lastIdx = builtMessages.length - 1;
+        const lastMsg = builtMessages[lastIdx];
+        const textPart = typeof lastMsg.content === 'string' ? lastMsg.content : (prompt || '');
+        builtMessages = [
+          ...builtMessages.slice(0, lastIdx),
+          {
+            role: lastMsg.role || 'user',
+            content: [
+              { type: 'text', text: textPart },
+              { type: 'image_url', image_url: { url: image.data_url } }
+            ]
+          }
+        ];
+      }
+
+      const chatPayload = {
+        model: model || (isIndos ? 'Alibaba/wan3.0-video' : 'deepseek/deepseek-v4-flash'),
+        messages: builtMessages,
+        stream: Boolean(stream)
+      };
+
+      const upstream = await fetch(targetUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(chatPayload)
+      });
+
+      if (stream && upstream.ok && upstream.body) {
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'Connection': 'keep-alive'
+        });
+        const reader = upstream.body.getReader();
+        const decoder = new TextDecoder();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          res.write(decoder.decode(value, { stream: true }));
+        }
+        return res.end();
+      }
+
+      const rawText = await upstream.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = { raw: rawText };
+      }
+
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({
+          error: data?.error?.message || data?.message || 'Chat completion error',
+          details: data
+        });
+      }
+      return res.status(200).json(data);
+    }
+
+    return res.status(400).json({ error: 'Unsupported mode' });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Server error' });
+  }
+}
