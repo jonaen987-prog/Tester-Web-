@@ -3,134 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velona Image & AI Studio</title>
-  <link rel="stylesheet" href="/assets/style.css" />
+  <title>Velona Image Renderer</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --card: #121622;
+      --border: #242b3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .top h1 { font-size: 1.35rem; }
+    .badge { font-size: 0.78rem; color: var(--accent); background: rgba(249,115,22,0.14); border: 1px solid rgba(249,115,22,0.35); padding: 5px 12px; border-radius: 999px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 105px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 12px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .stage {
+      min-height: 380px; background: var(--bg); border: 1px dashed var(--border);
+      border-radius: 12px; display: grid; place-items: center; padding: 16px; text-align: center;
+    }
+    .stage img { max-width: 100%; max-height: 440px; border-radius: 10px; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .status { font-size: 0.82rem; color: var(--muted); }
+    .dl {
+      background: #1a2133; color: var(--text); border: 1px solid var(--border);
+      text-decoration: none; padding: 8px 14px; border-radius: 9px; font-size: 0.84rem; font-weight: 500;
+    }
+    .dl:hover { border-color: var(--accent); }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="brand">
-      <div class="brand-badge">V</div>
-      <span>Velona Studio</span>
+  <div class="wrap">
+    <div class="top">
+      <h1>Velona Image Render Studio</h1>
+      <span class="badge">/gateway/v1/images/render</span>
     </div>
 
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="image" onclick="switchTab('image')">Image Studio (&lt;₹5)</button>
-      <button class="nav-tab" data-tab="chat" onclick="switchTab('chat')">AI Chat</button>
-      <button class="nav-tab" data-tab="gallery" onclick="switchTab('gallery')">Gallery</button>
-    </nav>
-
-    <button class="settings-btn" onclick="openSettings()">
-      <span id="keyStatusLabel">Key: Vercel Env</span>
-    </button>
-  </header>
-
-  <main class="main-wrap">
-    <section class="hero-banner">
-      <div>
-        <h1>Velona Image Studio</h1>
-        <p>Budget image generation under ₹5 per image via velona.in/gateway/v1.</p>
-      </div>
-      <span class="pill-tag">velona.in/gateway/v1</span>
-    </section>
-
-    <!-- IMAGE STUDIO -->
-    <section id="section-image" class="tab-section studio-grid">
-      <div class="panel">
+    <div class="grid">
+      <div class="card">
         <div class="field">
-          <label>Image Model (Under ₹5 / Image)</label>
-          <select id="imageModel" onchange="toggleCustomModel(this, 'imageCustomModel')">
-            <option value="google/gemini-2.5-flash-image">Nano Banana (Gemini 2.5 Flash Image) — ~₹3.87/img</option>
-            <option value="openai/gpt-5-image-mini">GPT-5 Image Mini — ~₹4.99/img</option>
-            <option value="custom">Custom Model ID...</option>
+          <label>Model</label>
+          <select id="modelSelect" onchange="toggleCustom()">
+            <option value="openai/gpt-5-image-mini">openai/gpt-5-image-mini (~₹4.99)</option>
+            <option value="google/gemini-2.5-flash-image">google/gemini-2.5-flash-image (~₹3.87)</option>
+            <option value="custom">Custom model ID...</option>
           </select>
-          <input type="text" id="imageCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/model-id" />
+          <input type="text" id="customModel" class="hidden" style="margin-top:8px" placeholder="provider/model" />
         </div>
-
-        <div class="price-note" id="imagePriceHint">Est. cost: ~₹3.87 per image (Under ₹5)</div>
 
         <div class="field">
           <label>Prompt</label>
-          <textarea id="imagePrompt" placeholder="Describe your product shot, scene, lighting, or illustration..."></textarea>
+          <textarea id="promptInput">A red circle on a white background</textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Size</label>
+            <select id="sizeInput">
+              <option value="1024x1024" selected>1024x1024</option>
+              <option value="1536x1024">1536x1024</option>
+              <option value="1024x1536">1024x1536</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Quality</label>
+            <select id="qualityInput">
+              <option value="high" selected>high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+            </select>
+          </div>
         </div>
 
         <div class="field">
-          <label>Size</label>
-          <select id="imageSize">
-            <option value="1024x1024">1024 x 1024 (1:1)</option>
-            <option value="1536x1024">1536 x 1024 (3:2)</option>
-            <option value="1024x1536">1024 x 1536 (2:3)</option>
-          </select>
+          <label>API Key (Optional if VELONA_API_KEY is set in Vercel)</label>
+          <input type="password" id="apiKeyInput" placeholder="Leave blank to use Vercel Env" />
         </div>
 
-        <button class="btn-primary" id="imageBtn" onclick="generateImage()">Generate Image</button>
+        <button class="btn" id="renderBtn" onclick="runRender()">Render Image</button>
       </div>
 
-      <div class="stage">
-        <div class="stage-content" id="imageStage">
-          <p style="color:var(--muted)">Generated image will appear here.</p>
+      <div class="card">
+        <div class="stage" id="stageBox">
+          <span style="color:var(--muted)">Rendered image will show here.</span>
         </div>
-        <div class="stage-footer">
-          <span class="status-badge" id="imageStatus">Ready</span>
-          <a id="imageDownload" class="btn-secondary hidden" download="velona-image.png" target="_blank">Download</a>
+        <div class="foot">
+          <span class="status" id="statusText">Ready</span>
+          <a id="dlBtn" class="dl hidden" download="velona-render.png" target="_blank">Download Image</a>
         </div>
-      </div>
-    </section>
-
-    <!-- CHAT -->
-    <section id="section-chat" class="tab-section hidden">
-      <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;">
-            <select id="chatModel" style="max-width:300px" onchange="toggleCustomModel(this, 'chatCustomModel')">
-              <option value="deepseek/deepseek-v4-flash">DeepSeek V4 Flash</option>
-              <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
-              <option value="google/gemini-2.5-flash">Gemini 2.5 Flash</option>
-              <option value="custom">Custom Model ID...</option>
-            </select>
-            <input type="text" id="chatCustomModel" class="hidden" style="max-width:240px" placeholder="provider/model-id" />
-          </div>
-          <button class="btn-secondary" onclick="clearChat()">Clear Chat</button>
-        </div>
-
-        <div class="chat-box" id="chatBox">
-          <div style="color:var(--muted);text-align:center;margin:auto;">Ask anything via Velona API.</div>
-        </div>
-
-        <div class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()" />
-          <button class="btn-primary" id="chatBtn" onclick="sendChat()" style="padding:0 22px;">Send</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- GALLERY -->
-    <section id="section-gallery" class="tab-section hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h2 style="font-size:1.15rem;">Generated Images</h2>
-        <button class="btn-secondary" onclick="clearGallery()">Clear</button>
-      </div>
-      <div class="gallery-grid" id="galleryGrid"></div>
-    </section>
-  </main>
-
-  <!-- API KEY MODAL -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-card">
-      <h3>Velona API Key</h3>
-      <p style="font-size:0.85rem;color:var(--muted);line-height:1.45;">
-        Set <strong>VELONA_API_KEY</strong> in Vercel Environment Variables, or save a key here for quick browser use.
-      </p>
-      <div class="field">
-        <label>API Key</label>
-        <input type="password" id="settingsKeyInput" placeholder="Enter Velona API key..." />
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
-        <button class="btn-primary" onclick="saveSettings()">Save</button>
       </div>
     </div>
   </div>
 
-  <script src="/assets/app.js"></script>
+  <script>
+    function toggleCustom() {
+      const sel = document.getElementById('modelSelect').value;
+      document.getElementById('customModel').classList.toggle('hidden', sel !== 'custom');
+    }
+
+    function getModel() {
+      const sel = document.getElementById('modelSelect').value;
+      return sel === 'custom' ? document.getElementById('customModel').value.trim() : sel;
+    }
+
+    function extractUrl(data) {
+      if (!data) return null;
+      if (typeof data.url === 'string') return data.url;
+      if (Array.isArray(data.data) && data.data[0]?.url) return data.data[0].url;
+      if (Array.isArray(data.data) && data.data[0]?.b64_json) {
+        return `data:image/png;base64,${data.data[0].b64_json}`;
+      }
+      if (Array.isArray(data.images) && data.images[0]?.url) return data.images[0].url;
+      if (Array.isArray(data.images) && typeof data.images[0] === 'string') {
+        return data.images[0].startsWith('data:') ? data.images[0] : `data:image/png;base64,${data.images[0]}`;
+      }
+      return null;
+    }
+
+    async function runRender() {
+      const model = getModel();
+      const prompt = document.getElementById('promptInput').value.trim();
+      const size = document.getElementById('sizeInput').value;
+      const quality = document.getElementById('qualityInput').value;
+      const customKey = document.getElementById('apiKeyInput').value.trim();
+
+      if (!model) return alert('Enter a model ID');
+      if (!prompt) return alert('Enter a prompt');
+
+      const btn = document.getElementById('renderBtn');
+      const stage = document.getElementById('stageBox');
+      const status = document.getElementById('statusText');
+      const dlBtn = document.getElementById('dlBtn');
+
+      btn.disabled = true;
+      dlBtn.classList.add('hidden');
+      status.textContent = 'Rendering...';
+      stage.innerHTML = '<span style="color:var(--muted)">Calling /gateway/v1/images/render...</span>';
+
+      try {
+        const res = await fetch('/api/render', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model,
+            prompt,
+            config: { size, quality, count: 1 },
+            customKey
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Render request failed');
+
+        const url = extractUrl(data);
+        if (url) {
+          stage.innerHTML = `<img src="${url}" alt="Rendered output" />`;
+          dlBtn.href = url;
+          dlBtn.classList.remove('hidden');
+          status.textContent = 'Done';
+        } else {
+          stage.innerHTML = `<pre style="text-align:left;font-size:0.8rem;color:#cbd5e1;overflow:auto;max-width:100%">${JSON.stringify(data, null, 2)}</pre>`;
+          status.textContent = 'Response received';
+        }
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${err.message}</span>`;
+        status.textContent = 'Error';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
 </body>
 </html>

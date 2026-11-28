@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/generate.js": {
+    "api/render.js": {
       "maxDuration": 60
     }
   }
