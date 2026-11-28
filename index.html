@@ -18,28 +18,27 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 22px 16px 50px; }
-    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
+    .wrap { max-width: 1140px; margin: 0 auto; display: grid; gap: 18px; }
     .top {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px; background: var(--card); border: 1px solid var(--border);
       padding: 14px 18px; border-radius: 14px;
     }
     .top h1 { font-size: 1.25rem; }
-    .top-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .pill {
       font-size: 0.78rem; color: var(--accent); background: var(--accent-soft);
       border: 1px solid rgba(249,115,22,0.35); padding: 5px 12px; border-radius: 999px; font-weight: 600;
     }
     .tabs {
       display: flex; gap: 6px; background: var(--card); border: 1px solid var(--border);
-      padding: 5px; border-radius: 12px; width: fit-content;
+      padding: 5px; border-radius: 12px; width: fit-content; flex-wrap: wrap;
     }
     .tab-btn {
-      background: transparent; border: none; color: var(--muted); padding: 9px 16px;
-      border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      background: transparent; border: none; color: var(--muted); padding: 9px 15px;
+      border-radius: 9px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); color: #fff; }
-    .grid { display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start; }
+    .grid { display: grid; grid-template-columns: 395px 1fr; gap: 18px; align-items: start; }
     @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -51,8 +50,9 @@
       border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+    textarea { min-height: 92px; resize: vertical; line-height: 1.45; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .upload-box {
       background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
       padding: 10px; display: grid; gap: 8px;
@@ -61,21 +61,22 @@
     .upload-preview img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
     .btn {
       background: var(--accent); color: #fff; border: none; border-radius: 10px;
-      padding: 12px 16px; font-size: 0.94rem; font-weight: 600; cursor: pointer;
+      padding: 11px 15px; font-size: 0.92rem; font-weight: 600; cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sm {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer;
+      border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; font-weight: 500; cursor: pointer;
     }
+    .btn-sm:hover { border-color: var(--accent); }
     .stage {
-      min-height: 400px; background: var(--bg); border: 1px dashed var(--border);
+      min-height: 390px; background: var(--bg); border: 1px dashed var(--border);
       border-radius: 12px; display: grid; place-items: center; padding: 16px; text-align: center;
     }
-    .stage img { max-width: 100%; max-height: 460px; border-radius: 10px; }
+    .stage img, .stage video { max-width: 100%; max-height: 450px; border-radius: 10px; }
     .chat-log {
-      min-height: 360px; max-height: 460px; overflow-y: auto; background: var(--bg);
+      min-height: 350px; max-height: 450px; overflow-y: auto; background: var(--bg);
       border: 1px solid var(--border); border-radius: 12px; padding: 14px;
       display: flex; flex-direction: column; gap: 10px;
     }
@@ -102,16 +103,15 @@
     <div class="top">
       <div>
         <h1>Velona + Indos Unified Studio</h1>
-        <p style="font-size:0.82rem;color:var(--muted);">Both Velona &amp; Indos APIs + Image Render/Edit + Chat/Video/Multimodal</p>
+        <p style="font-size:0.82rem;color:var(--muted);">Image Render/Edit, Async Video Jobs (/v1/videos), and Chat/Multimodal</p>
       </div>
-      <div class="top-right">
-        <span class="pill" id="activeEndpointPill">Velona: velona.in/gateway/v1</span>
-      </div>
+      <span class="pill" id="activeEndpointPill">Velona: velona.in/gateway/v1/images/render</span>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" id="tabImageBtn" onclick="switchMode('image')">Image Render &amp; Edit</button>
-      <button class="tab-btn" id="tabChatBtn" onclick="switchMode('chat')">Chat / Video / Multimodal</button>
+      <button class="tab-btn" id="tabVideoBtn" onclick="switchMode('video')">Video Jobs (/v1/videos)</button>
+      <button class="tab-btn" id="tabChatBtn" onclick="switchMode('chat')">Chat / Multimodal</button>
     </div>
 
     <!-- IMAGE MODE -->
@@ -148,7 +148,7 @@
 
         <div class="field">
           <label>Prompt</label>
-          <textarea id="imgPrompt">A red circle on a white background</textarea>
+          <textarea id="imgPrompt">A sunset over the Taj Mahal in watercolor style</textarea>
         </div>
 
         <div class="row-2">
@@ -156,8 +156,9 @@
             <label>Size</label>
             <select id="imgSize">
               <option value="1024x1024" selected>1024x1024</option>
+              <option value="1792x1024">1792x1024</option>
+              <option value="1024x1792">1024x1792</option>
               <option value="1536x1024">1536x1024</option>
-              <option value="1024x1536">1024x1536</option>
             </select>
           </div>
           <div class="field">
@@ -171,7 +172,7 @@
         </div>
 
         <div class="field">
-          <label>API Key Override (Optional — uses VELONA_API_KEY / INDOS_API_KEY from Vercel)</label>
+          <label>API Key Override (Optional)</label>
           <input type="password" id="imgApiKey" placeholder="Leave blank to use Vercel Env" />
         </div>
 
@@ -189,7 +190,85 @@
       </div>
     </div>
 
-    <!-- CHAT / VIDEO / MULTIMODAL MODE -->
+    <!-- VIDEO ASYNC MODE (Indos /v1/videos) -->
+    <div class="grid hidden" id="videoPanel">
+      <div class="card">
+        <div class="field">
+          <label>Video Model (Indos)</label>
+          <select id="vidModel" onchange="toggleCustom('vidModel', 'vidCustomModel')">
+            <option value="xai/grok-imagine-video-1.5" selected>xai/grok-imagine-video-1.5</option>
+            <option value="Alibaba/wan3.0-video">Alibaba/wan3.0-video</option>
+            <option value="gemini/gemini-omni-1.1-flash">gemini/gemini-omni-1.1-flash</option>
+            <option value="custom">Custom Model ID...</option>
+          </select>
+          <input type="text" id="vidCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/video-model" />
+        </div>
+
+        <div class="field">
+          <label>Video Prompt</label>
+          <textarea id="vidPrompt">A cinematic shot of monsoon clouds over Mumbai</textarea>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label>Seconds</label>
+            <input type="number" id="vidSeconds" value="5" min="1" max="30" />
+          </div>
+          <div class="field">
+            <label>Resolution</label>
+            <select id="vidResolution">
+              <option value="480p" selected>480p</option>
+              <option value="720p">720p</option>
+              <option value="1080p">1080p</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Aspect Ratio</label>
+            <select id="vidRatio">
+              <option value="16:9" selected>16:9</option>
+              <option value="9:16">9:16</option>
+              <option value="1:1">1:1</option>
+              <option value="4:3">4:3</option>
+              <option value="3:4">3:4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Optional Input Reference Image (uses uploaded photo if attached)</label>
+          <div id="vidRefInfo" class="status">No reference image attached</div>
+        </div>
+
+        <div class="field">
+          <label>Indos API Key Override (Optional)</label>
+          <input type="password" id="vidApiKey" placeholder="Leave blank to use INDOS_API_KEY in Vercel" />
+        </div>
+
+        <button class="btn" id="vidCreateBtn" onclick="createVideoJob()">1. Create Video Job</button>
+
+        <div class="field" style="border-top:1px solid var(--border);padding-top:12px;">
+          <label>Job ID</label>
+          <input type="text" id="vidJobId" placeholder="e.g. video_job_id:xai" />
+          <div class="row-3" style="margin-top:8px;">
+            <button type="button" class="btn-sm" onclick="pollVideoStatus()">2. Check Status</button>
+            <button type="button" class="btn-sm" onclick="downloadVideoContent()">3. Fetch Video</button>
+            <button type="button" class="btn-sm" onclick="deleteVideoJob()">Delete Job</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stage" id="vidStage">
+          <span style="color:var(--muted)">Create a video job to get a Job ID, poll status, and fetch the MP4 here.</span>
+        </div>
+        <div class="foot">
+          <span class="status" id="vidStatus">Ready</span>
+          <a id="vidDownload" class="dl hidden" download="generated-video.mp4" target="_blank">Save Video</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT / MULTIMODAL MODE -->
     <div class="grid hidden" id="chatPanel">
       <div class="card">
         <div class="field">
@@ -214,7 +293,7 @@
 
         <div class="field">
           <label>Prompt / Message</label>
-          <textarea id="chatPrompt" placeholder="Ask a question or describe a video / scene..."></textarea>
+          <textarea id="chatPrompt" placeholder="Ask a question or test a model..."></textarea>
         </div>
 
         <div class="row-2">
@@ -236,7 +315,7 @@
       <div class="card">
         <div class="chat-log" id="chatLog">
           <div style="color:var(--muted);margin:auto;text-align:center;">
-            Select Indos or Velona models (including Muse Image, Wan 3.0 Video, Gemini Omni Flash 1.1, Grok Imagine Video 1.5, DeepSeek V4 Flash, Gemini 2.5 Flash Image, GPT-5 Image Mini).
+            Chat &amp; multimodal models across Indos and Velona.
           </div>
         </div>
         <div class="foot">
@@ -254,6 +333,7 @@
         { value: 'custom', label: 'Custom Model ID...' }
       ],
       indos: [
+        { value: 'openai/gpt-image-1', label: 'openai/gpt-image-1' },
         { value: 'openrouter/meta/muse-image', label: 'openrouter/meta/muse-image (Muse Image)' },
         { value: 'custom', label: 'Custom Model ID...' }
       ]
@@ -265,6 +345,7 @@
         { value: 'gemini/gemini-omni-1.1-flash', label: 'gemini/gemini-omni-1.1-flash (Gemini Omni Flash 1.1)' },
         { value: 'xai/grok-imagine-video-1.5', label: 'xai/grok-imagine-video-1.5 (Grok Imagine Video 1.5)' },
         { value: 'openrouter/meta/muse-image', label: 'openrouter/meta/muse-image (Muse Image)' },
+        { value: 'openai/gpt-image-1', label: 'openai/gpt-image-1' },
         { value: 'deepseek/deepseek-v4-flash', label: 'deepseek/deepseek-v4-flash' },
         { value: 'Sarvam/sarvam-105b', label: 'Sarvam/sarvam-105b' },
         { value: 'custom', label: 'Custom Model ID...' }
@@ -278,7 +359,7 @@
     };
 
     let currentMode = 'image';
-    let uploadedImage = null; // { data_url, base64, mime_type, name }
+    let uploadedImage = null;
     let chatMessages = [];
 
     function populateModelSelect(selectId, list) {
@@ -295,7 +376,7 @@
           document.getElementById('activeEndpointPill').textContent =
             prov === 'indos' ? 'Indos: api.indos.tech/v1/images/generations' : 'Velona: velona.in/gateway/v1/images/render';
         }
-      } else {
+      } else if (section === 'chat') {
         const prov = document.getElementById('chatProvider').value;
         populateModelSelect('chatModel', CHAT_MODELS[prov]);
         toggleCustom('chatModel', 'chatCustomModel');
@@ -309,10 +390,17 @@
     function switchMode(mode) {
       currentMode = mode;
       document.getElementById('tabImageBtn').classList.toggle('active', mode === 'image');
+      document.getElementById('tabVideoBtn').classList.toggle('active', mode === 'video');
       document.getElementById('tabChatBtn').classList.toggle('active', mode === 'chat');
       document.getElementById('imagePanel').classList.toggle('hidden', mode !== 'image');
+      document.getElementById('videoPanel').classList.toggle('hidden', mode !== 'video');
       document.getElementById('chatPanel').classList.toggle('hidden', mode !== 'chat');
-      onProviderChange(mode);
+
+      if (mode === 'video') {
+        document.getElementById('activeEndpointPill').textContent = 'Indos: api.indos.tech/v1/videos';
+      } else {
+        onProviderChange(mode);
+      }
     }
 
     function toggleCustom(selectId, inputId) {
@@ -369,6 +457,7 @@
         document.getElementById('imgFileName').textContent = uploadedImage.name;
         document.getElementById('imgUploadPreview').classList.remove('hidden');
         document.getElementById('chatAttachInfo').textContent = `Attached: ${uploadedImage.name}`;
+        document.getElementById('vidRefInfo').textContent = `Using reference image: ${uploadedImage.name}`;
       } catch (e) {
         alert(e.message);
       }
@@ -380,6 +469,7 @@
       document.getElementById('chatFileInput').value = '';
       document.getElementById('imgUploadPreview').classList.add('hidden');
       document.getElementById('chatAttachInfo').textContent = '';
+      document.getElementById('vidRefInfo').textContent = 'No reference image attached';
     }
 
     function extractImageUrl(res) {
@@ -450,6 +540,129 @@
         status.textContent = 'Error';
       } finally {
         btn.disabled = false;
+      }
+    }
+
+    // ASYNC VIDEO FUNCTIONS
+    async function createVideoJob() {
+      const model = getModel('vidModel', 'vidCustomModel');
+      const prompt = document.getElementById('vidPrompt').value.trim();
+      const seconds = Number(document.getElementById('vidSeconds').value) || 5;
+      const resolution = document.getElementById('vidResolution').value;
+      const aspect_ratio = document.getElementById('vidRatio').value;
+      const customKey = document.getElementById('vidApiKey').value.trim();
+
+      if (!model) return alert('Enter a video model ID');
+      if (!prompt) return alert('Enter a video prompt');
+
+      const btn = document.getElementById('vidCreateBtn');
+      const stage = document.getElementById('vidStage');
+      const status = document.getElementById('vidStatus');
+      btn.disabled = true;
+      status.textContent = 'Creating video job...';
+
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: 'indos',
+            mode: 'video_create',
+            model,
+            prompt,
+            customKey,
+            video: {
+              seconds,
+              resolution,
+              aspect_ratio,
+              input_reference: uploadedImage?.data_url || undefined
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Video create failed');
+        if (data.id) document.getElementById('vidJobId').value = data.id;
+        stage.innerHTML = `<pre class="raw-box">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+        status.textContent = `Job status: ${data.status || 'created'}`;
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
+        status.textContent = 'Error';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function pollVideoStatus() {
+      const jobId = document.getElementById('vidJobId').value.trim();
+      const customKey = document.getElementById('vidApiKey').value.trim();
+      if (!jobId) return alert('Enter a Job ID');
+      const stage = document.getElementById('vidStage');
+      const status = document.getElementById('vidStatus');
+      status.textContent = 'Checking job status...';
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: 'indos', mode: 'video_status', customKey, video: { jobId } })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Status check failed');
+        stage.innerHTML = `<pre class="raw-box">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+        status.textContent = `Status: ${data.status || 'checked'}`;
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
+        status.textContent = 'Error';
+      }
+    }
+
+    async function downloadVideoContent() {
+      const jobId = document.getElementById('vidJobId').value.trim();
+      const customKey = document.getElementById('vidApiKey').value.trim();
+      if (!jobId) return alert('Enter a Job ID');
+      const stage = document.getElementById('vidStage');
+      const status = document.getElementById('vidStatus');
+      const dl = document.getElementById('vidDownload');
+      status.textContent = 'Downloading video bytes...';
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: 'indos', mode: 'video_content', customKey, video: { jobId } })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Video content download failed');
+        if (data.data_url) {
+          stage.innerHTML = `<video src="${data.data_url}" controls autoplay loop></video>`;
+          dl.href = data.data_url;
+          dl.classList.remove('hidden');
+          status.textContent = 'Video ready';
+        }
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
+        status.textContent = 'Error';
+      }
+    }
+
+    async function deleteVideoJob() {
+      const jobId = document.getElementById('vidJobId').value.trim();
+      const customKey = document.getElementById('vidApiKey').value.trim();
+      if (!jobId) return alert('Enter a Job ID');
+      const stage = document.getElementById('vidStage');
+      const status = document.getElementById('vidStatus');
+      status.textContent = 'Deleting video job...';
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: 'indos', mode: 'video_delete', customKey, video: { jobId } })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Delete failed');
+        stage.innerHTML = `<pre class="raw-box">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+        status.textContent = 'Delete response received';
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
+        status.textContent = 'Error';
       }
     }
 
