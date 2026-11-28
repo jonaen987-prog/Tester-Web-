@@ -92,7 +92,7 @@ async function generateImage() {
   btn.disabled = true;
   dlBtn.classList.add('hidden');
   status.textContent = `Generating with ${model}...`;
-  stage.innerHTML = `<div><div class="spinner"></div><p style="color:var(--muted)">Generating image via Velona...</p></div>`;
+  stage.innerHTML = `<div><div class="spinner"></div><p style="color:var(--muted)">Generating image via Velona gateway...</p></div>`;
 
   try {
     const res = await fetch('/api/generate', {
