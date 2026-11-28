@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model, prompt, config, customKey } = req.body || {};
+    const { model, prompt, config, image, customKey } = req.body || {};
     const apiKey = (customKey && customKey.trim()) || process.env.VELONA_API_KEY;
 
     if (!apiKey) {
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     }
 
     const body = {
-      model: model || 'openai/gpt-5-image-mini',
+      model: model || 'google/gemini-2.5-flash-image',
       prompt,
       config: {
         size: config?.size || '1024x1024',
@@ -22,6 +22,14 @@ export default async function handler(req, res) {
         count: config?.count ?? 1
       }
     };
+
+    // Attach reference image fields if uploaded for editing
+    if (image && (image.data_url || image.base64)) {
+      body.image_url = image.data_url;
+      body.image_urls = [image.data_url];
+      body.input_image = image.data_url;
+      body.image = image.data_url;
+    }
 
     const upstream = await fetch('https://velona.in/gateway/v1/images/render', {
       method: 'POST',
@@ -42,7 +50,7 @@ export default async function handler(req, res) {
 
     if (!upstream.ok) {
       return res.status(upstream.status).json({
-        error: data?.error?.message || data?.message || 'Upstream render error',
+        error: data?.error?.message || data?.message || 'Upstream render/edit error',
         details: data
       });
     }
