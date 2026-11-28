@@ -3,122 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indos AI Studio — Full Multi-Model Web Suite</title>
+  <title>Velona Image & AI Studio</title>
   <link rel="stylesheet" href="/assets/style.css" />
 </head>
 <body>
   <header class="navbar">
     <div class="brand">
-      <div class="brand-badge">I</div>
-      <span>Indos AI Studio</span>
+      <div class="brand-badge">V</div>
+      <span>Velona Studio</span>
     </div>
 
     <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="video" onclick="switchTab('video')">AI Video</button>
-      <button class="nav-tab" data-tab="image" onclick="switchTab('image')">AI Image</button>
+      <button class="nav-tab active" data-tab="image" onclick="switchTab('image')">Image Studio (&lt;₹5)</button>
       <button class="nav-tab" data-tab="chat" onclick="switchTab('chat')">AI Chat</button>
-      <button class="nav-tab" data-tab="audio" onclick="switchTab('audio')">Audio STT</button>
-      <button class="nav-tab" data-tab="embeddings" onclick="switchTab('embeddings')">Embeddings</button>
-      <button class="nav-tab" data-tab="gallery" onclick="switchTab('gallery')">My Creations</button>
+      <button class="nav-tab" data-tab="gallery" onclick="switchTab('gallery')">Gallery</button>
     </nav>
 
-    <div class="nav-controls">
-      <select id="regionSelect" class="region-select" onchange="onRegionChange()">
-        <option value="global">Global (api.indos.tech)</option>
-        <option value="in">India Only (in.indos.tech)</option>
-      </select>
-      <button class="settings-btn" onclick="openSettings()">
-        <span id="keyStatusLabel">Key: Vercel Env</span>
-      </button>
-    </div>
+    <button class="settings-btn" onclick="openSettings()">
+      <span id="keyStatusLabel">Key: Vercel Env</span>
+    </button>
   </header>
 
   <main class="main-wrap">
     <section class="hero-banner">
       <div>
-        <h1>Indos Unified AI Studio</h1>
-        <p>Video, Image, Streaming Chat, Speech-to-Text, and Embeddings wired to Indos v1 API.</p>
+        <h1>Velona Image Studio</h1>
+        <p>Budget image generation under ₹5 per image via velona.in/v1.</p>
       </div>
-      <span class="pill-tag" id="endpointPill">Global API: api.indos.tech/v1</span>
+      <span class="pill-tag">Under ₹5/Image Models Ready</span>
     </section>
 
-    <!-- VIDEO -->
-    <section id="section-video" class="tab-section studio-grid">
+    <!-- IMAGE STUDIO -->
+    <section id="section-image" class="tab-section studio-grid">
       <div class="panel">
         <div class="field">
-          <label>Video Model</label>
-          <select id="videoModel" onchange="toggleCustomModel(this, 'videoCustomModel')">
-            <option value="bytedance/seedance-2.0">Seedance 2.0</option>
-            <option value="alibaba/wan-3.0">Wan 3.0</option>
-            <option value="xai/grok-imagine">Grok Imagine</option>
-            <option value="google/gemini-omni-flash-1.1">Gemini Omni Flash 1.1</option>
-            <option value="custom">Custom Model Slug...</option>
-          </select>
-          <input type="text" id="videoCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/model-name" />
-        </div>
-
-        <div class="field">
-          <label>Prompt</label>
-          <textarea id="videoPrompt" placeholder="Describe camera movement, lighting, subject, and mood..."></textarea>
-        </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label>Aspect Ratio</label>
-            <select id="videoRatio">
-              <option value="16:9">16:9</option>
-              <option value="9:16">9:16</option>
-              <option value="1:1">1:1</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Duration</label>
-            <select id="videoDuration">
-              <option value="5">5s</option>
-              <option value="10">10s</option>
-              <option value="15">15s</option>
-            </select>
-          </div>
-        </div>
-
-        <button class="btn-primary" id="videoBtn" onclick="generateVideo()">Generate Video</button>
-      </div>
-
-      <div class="stage">
-        <div class="stage-content" id="videoStage">
-          <p style="color:var(--muted)">Generated video preview will appear here.</p>
-        </div>
-        <div class="stage-footer">
-          <span class="status-badge" id="videoStatus">Ready</span>
-          <a id="videoDownload" class="btn-secondary hidden" download="indos-video.mp4" target="_blank">Download</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- IMAGE -->
-    <section id="section-image" class="tab-section studio-grid hidden">
-      <div class="panel">
-        <div class="field">
-          <label>Image Model</label>
+          <label>Image Model (Under ₹5 / Image)</label>
           <select id="imageModel" onchange="toggleCustomModel(this, 'imageCustomModel')">
-            <option value="meta/muse-image">Muse Image</option>
-            <option value="xai/grok-imagine">Grok Imagine</option>
-            <option value="custom">Custom Model Slug...</option>
+            <option value="google/gemini-2.5-flash-image">Nano Banana (Gemini 2.5 Flash Image) — ~₹3.87/img</option>
+            <option value="openai/gpt-5-image-mini">GPT-5 Image Mini — ~₹4.99/img</option>
+            <option value="custom">Custom Model ID...</option>
           </select>
-          <input type="text" id="imageCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/model-name" />
+          <input type="text" id="imageCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/model-id" />
         </div>
+
+        <div class="price-note" id="imagePriceHint">Est. cost: ~₹3.87 per image (Under ₹5)</div>
 
         <div class="field">
           <label>Prompt</label>
-          <textarea id="imagePrompt" placeholder="Describe subject, composition, background, and lighting..."></textarea>
+          <textarea id="imagePrompt" placeholder="Describe your product shot, scene, lighting, or illustration..."></textarea>
         </div>
 
         <div class="field">
           <label>Size</label>
           <select id="imageSize">
             <option value="1024x1024">1024 x 1024 (1:1)</option>
-            <option value="1344x768">1344 x 768 (16:9)</option>
-            <option value="768x1344">768 x 1344 (9:16)</option>
+            <option value="1536x1024">1536 x 1024 (3:2)</option>
+            <option value="1024x1536">1024 x 1536 (2:3)</option>
           </select>
         </div>
 
@@ -127,11 +67,11 @@
 
       <div class="stage">
         <div class="stage-content" id="imageStage">
-          <p style="color:var(--muted)">Generated image preview will appear here.</p>
+          <p style="color:var(--muted)">Generated image will appear here.</p>
         </div>
         <div class="stage-footer">
           <span class="status-badge" id="imageStatus">Ready</span>
-          <a id="imageDownload" class="btn-secondary hidden" download="indos-image.png" target="_blank">Download</a>
+          <a id="imageDownload" class="btn-secondary hidden" download="velona-image.png" target="_blank">Download</a>
         </div>
       </div>
     </section>
@@ -141,94 +81,24 @@
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1;">
-            <select id="chatModel" style="max-width:340px" onchange="toggleCustomModel(this, 'chatCustomModel')">
+            <select id="chatModel" style="max-width:300px" onchange="toggleCustomModel(this, 'chatCustomModel')">
               <option value="deepseek/deepseek-v4-flash">DeepSeek V4 Flash</option>
-              <option value="Sarvam/sarvam-105b">Sarvam 105B (Indian Languages)</option>
-              <option value="Sarvam/sarvam-105b-conversations">Sarvam 105B Conversations</option>
-              <option value="openrouter/meta-llama/llama-4-scout">Llama 4 Scout</option>
-              <option value="Alibaba/qwen3.8-flash">Qwen 3.8 Flash</option>
-              <option value="openai/gpt-5.5">GPT 5.5</option>
-              <option value="gemini/gemini-3.8-flash">Gemini Flash 3.8</option>
-              <option value="custom">Custom Model Slug...</option>
+              <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+              <option value="google/gemini-2.5-flash">Gemini 2.5 Flash</option>
+              <option value="custom">Custom Model ID...</option>
             </select>
-            <input type="text" id="chatCustomModel" class="hidden" style="max-width:240px" placeholder="provider/model-name" />
-            <label class="check-inline">
-              <input type="checkbox" id="chatStream" checked />
-              <span>Stream response</span>
-            </label>
+            <input type="text" id="chatCustomModel" class="hidden" style="max-width:240px" placeholder="provider/model-id" />
           </div>
           <button class="btn-secondary" onclick="clearChat()">Clear Chat</button>
         </div>
 
         <div class="chat-box" id="chatBox">
-          <div style="color:var(--muted);text-align:center;margin:auto;">Ask anything with DeepSeek V4 Flash, Sarvam 105B, Llama 4, Qwen 3.8 Flash, or GPT 5.5.</div>
+          <div style="color:var(--muted);text-align:center;margin:auto;">Ask anything via Velona API.</div>
         </div>
 
         <div class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()" />
           <button class="btn-primary" id="chatBtn" onclick="sendChat()" style="padding:0 22px;">Send</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- AUDIO STT -->
-    <section id="section-audio" class="tab-section studio-grid hidden">
-      <div class="panel">
-        <div class="field">
-          <label>STT Model</label>
-          <select id="sttModel" onchange="toggleCustomModel(this, 'sttCustomModel')">
-            <option value="Sarvam/saaras:v4">Sarvam Saaras v4 (Indic STT)</option>
-            <option value="openai/whisper-1">OpenAI Whisper-1</option>
-            <option value="gnani/prisma-v2.5">Gnani Prisma v2.5</option>
-            <option value="custom">Custom Model Slug...</option>
-          </select>
-          <input type="text" id="sttCustomModel" class="hidden" style="margin-top:8px" placeholder="provider/stt-model" />
-        </div>
-
-        <div class="field">
-          <label>Audio File (mp3, wav, m4a, webm, mp4 — max 25MB)</label>
-          <input type="file" id="sttFile" accept=".mp3,.mp4,.mpeg,.mpga,.m4a,.wav,.webm,audio/*" />
-        </div>
-
-        <div class="field">
-          <label>Language Code (optional, e.g. hi, en, mr, ta)</label>
-          <input type="text" id="sttLang" placeholder="hi" />
-        </div>
-
-        <button class="btn-primary" id="sttBtn" onclick="transcribeAudio()">Transcribe Audio</button>
-      </div>
-
-      <div class="stage">
-        <div class="stage-content" style="display:block;text-align:left;">
-          <label style="color:var(--muted);font-size:0.82rem;display:block;margin-bottom:8px;">Transcript Output</label>
-          <pre class="code-out" id="sttOutput" style="max-height:340px;">Upload an audio file and click Transcribe Audio.</pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- EMBEDDINGS -->
-    <section id="section-embeddings" class="tab-section studio-grid hidden">
-      <div class="panel">
-        <div class="field">
-          <label>Embedding Model</label>
-          <select id="embModel">
-            <option value="openai/text-embedding-3-small">openai/text-embedding-3-small</option>
-            <option value="openai/text-embedding-3-large">openai/text-embedding-3-large</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Text to Embed</label>
-          <textarea id="embInput" placeholder="Enter text for semantic search or RAG embeddings..."></textarea>
-        </div>
-
-        <button class="btn-primary" id="embBtn" onclick="createEmbedding()">Generate Embeddings</button>
-      </div>
-
-      <div class="stage">
-        <div class="stage-content" style="display:block;text-align:left;">
-          <label style="color:var(--muted);font-size:0.82rem;display:block;margin-bottom:8px;">Vector Output Summary</label>
-          <pre class="code-out" id="embOutput" style="max-height:340px;">{}</pre>
         </div>
       </div>
     </section>
@@ -236,8 +106,8 @@
     <!-- GALLERY -->
     <section id="section-gallery" class="tab-section hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h2 style="font-size:1.15rem;">Saved Creations</h2>
-        <button class="btn-secondary" onclick="clearGallery()">Clear History</button>
+        <h2 style="font-size:1.15rem;">Generated Images</h2>
+        <button class="btn-secondary" onclick="clearGallery()">Clear</button>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
     </section>
@@ -246,13 +116,13 @@
   <!-- API KEY MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
-      <h3>API Key Settings</h3>
+      <h3>Velona API Key</h3>
       <p style="font-size:0.85rem;color:var(--muted);line-height:1.45;">
-        Best practice: Add <strong>INDOS_API_KEY</strong> in Vercel Environment Variables. You can also save a temporary key locally in this browser.
+        Set <strong>VELONA_API_KEY</strong> in Vercel Environment Variables, or save a key here for quick browser use.
       </p>
       <div class="field">
-        <label>Indos API Key</label>
-        <input type="password" id="settingsKeyInput" placeholder="Enter Indos API key..." />
+        <label>API Key</label>
+        <input type="password" id="settingsKeyInput" placeholder="Enter Velona API key..." />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button class="btn-secondary" onclick="closeSettings()">Cancel</button>
