@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/studio.js": {
+    "api/seedream.js": {
       "maxDuration": 60
     }
   }
