@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velona + Indos Unified AI Studio</title>
+  <title>Velona + Indos + Seedream Studio</title>
   <style>
     :root {
       --bg: #090b10;
@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 22px 16px 50px; }
-    .wrap { max-width: 1140px; margin: 0 auto; display: grid; gap: 18px; }
+    .wrap { max-width: 1160px; margin: 0 auto; display: grid; gap: 18px; }
     .top {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px; background: var(--card); border: 1px solid var(--border);
@@ -38,7 +38,7 @@
       border-radius: 9px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); color: #fff; }
-    .grid { display: grid; grid-template-columns: 395px 1fr; gap: 18px; align-items: start; }
+    .grid { display: grid; grid-template-columns: 405px 1fr; gap: 18px; align-items: start; }
     @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -102,19 +102,20 @@
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Velona + Indos Unified Studio</h1>
-        <p style="font-size:0.82rem;color:var(--muted);">Image Render/Edit, Async Video Jobs (/v1/videos), and Chat/Multimodal</p>
+        <h1>Velona + Indos + Seedream Studio</h1>
+        <p style="font-size:0.82rem;color:var(--muted);">Image Render/Edit, Seedream 5.0 Pro Image-to-Image, Async Video Jobs, &amp; Chat</p>
       </div>
       <span class="pill" id="activeEndpointPill">Velona: velona.in/gateway/v1/images/render</span>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" id="tabImageBtn" onclick="switchMode('image')">Image Render &amp; Edit</button>
+      <button class="tab-btn" id="tabSeedreamBtn" onclick="switchMode('seedream')">Seedream 5.0 Pro (I2I)</button>
       <button class="tab-btn" id="tabVideoBtn" onclick="switchMode('video')">Video Jobs (/v1/videos)</button>
       <button class="tab-btn" id="tabChatBtn" onclick="switchMode('chat')">Chat / Multimodal</button>
     </div>
 
-    <!-- IMAGE MODE -->
+    <!-- IMAGE MODE (Velona + Indos) -->
     <div class="grid" id="imagePanel">
       <div class="card">
         <div class="field">
@@ -186,6 +187,95 @@
         <div class="foot">
           <span class="status" id="imgStatus">Ready</span>
           <a id="imgDownload" class="dl hidden" download="studio-image.png" target="_blank">Download Image</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEEDREAM 5.0 PRO IMAGE-TO-IMAGE MODE -->
+    <div class="grid hidden" id="seedreamPanel">
+      <div class="card">
+        <div class="field">
+          <label>Model</label>
+          <input type="text" value="seedream/5-pro-image-to-image" readonly />
+        </div>
+
+        <div class="field">
+          <label>Input Image URLs (one per line, max 10, jpeg/png/webp)</label>
+          <textarea id="sdImageUrls" style="min-height:70px;">https://static.aiquickdraw.com/tools/example/1764851484363_ScV1s2aq.webp</textarea>
+        </div>
+
+        <div class="field">
+          <label>Edit Prompt (4–5000 chars)</label>
+          <textarea id="sdPrompt">Keep the model's pose and the flowing shape of the liquid dress unchanged. Change the clothing material from silver metal to completely transparent clear water (or glass). Through the liquid water, the model's skin details are visible. Lighting changes from reflection to refraction.</textarea>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label>Aspect Ratio</label>
+            <select id="sdAspect">
+              <option value="1:1" selected>1:1</option>
+              <option value="4:3">4:3</option>
+              <option value="3:4">3:4</option>
+              <option value="16:9">16:9</option>
+              <option value="9:16">9:16</option>
+              <option value="2:3">2:3</option>
+              <option value="3:2">3:2</option>
+              <option value="21:9">21:9</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Quality</label>
+            <select id="sdQuality">
+              <option value="basic" selected>basic (1K)</option>
+              <option value="high">high (2K)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Format</label>
+            <select id="sdFormat">
+              <option value="png" selected>png</option>
+              <option value="jpeg">jpeg</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Callback URL (Optional)</label>
+            <input type="text" id="sdCallback" placeholder="https://your-domain.com/api/callback" />
+          </div>
+          <div class="field">
+            <label>NSFW Checker</label>
+            <select id="sdNsfw">
+              <option value="false" selected>false (default)</option>
+              <option value="true">true</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Kie API Key Override (Optional — uses KIE_API_KEY in Vercel)</label>
+          <input type="password" id="sdApiKey" placeholder="Leave blank to use KIE_API_KEY in Vercel" />
+        </div>
+
+        <button class="btn" id="sdCreateBtn" onclick="createSeedreamTask()">1. Create Seedream Task</button>
+
+        <div class="field" style="border-top:1px solid var(--border);padding-top:12px;">
+          <label>Task ID</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="sdTaskId" placeholder="e.g. task_seedream_..." />
+            <button type="button" class="btn-sm" onclick="querySeedreamTask()">2. Check Result</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stage" id="sdStage">
+          <span style="color:var(--muted)">Create a Seedream 5.0 Pro task to get a Task ID, then check the result image here.</span>
+        </div>
+        <div class="foot">
+          <span class="status" id="sdStatus">Ready</span>
+          <a id="sdDownload" class="dl hidden" download="seedream-output.png" target="_blank">Download Image</a>
         </div>
       </div>
     </div>
@@ -341,13 +431,11 @@
 
     const CHAT_MODELS = {
       indos: [
-        { value: 'Alibaba/wan3.0-video', label: 'Alibaba/wan3.0-video (Wan 3.0)' },
-        { value: 'gemini/gemini-omni-1.1-flash', label: 'gemini/gemini-omni-1.1-flash (Gemini Omni Flash 1.1)' },
-        { value: 'xai/grok-imagine-video-1.5', label: 'xai/grok-imagine-video-1.5 (Grok Imagine Video 1.5)' },
-        { value: 'openrouter/meta/muse-image', label: 'openrouter/meta/muse-image (Muse Image)' },
-        { value: 'openai/gpt-image-1', label: 'openai/gpt-image-1' },
         { value: 'deepseek/deepseek-v4-flash', label: 'deepseek/deepseek-v4-flash' },
         { value: 'Sarvam/sarvam-105b', label: 'Sarvam/sarvam-105b' },
+        { value: 'gemini/gemini-omni-1.1-flash', label: 'gemini/gemini-omni-1.1-flash' },
+        { value: 'Alibaba/wan3.0-video', label: 'Alibaba/wan3.0-video' },
+        { value: 'xai/grok-imagine-video-1.5', label: 'xai/grok-imagine-video-1.5' },
         { value: 'custom', label: 'Custom Model ID...' }
       ],
       velona: [
@@ -390,13 +478,18 @@
     function switchMode(mode) {
       currentMode = mode;
       document.getElementById('tabImageBtn').classList.toggle('active', mode === 'image');
+      document.getElementById('tabSeedreamBtn').classList.toggle('active', mode === 'seedream');
       document.getElementById('tabVideoBtn').classList.toggle('active', mode === 'video');
       document.getElementById('tabChatBtn').classList.toggle('active', mode === 'chat');
+
       document.getElementById('imagePanel').classList.toggle('hidden', mode !== 'image');
+      document.getElementById('seedreamPanel').classList.toggle('hidden', mode !== 'seedream');
       document.getElementById('videoPanel').classList.toggle('hidden', mode !== 'video');
       document.getElementById('chatPanel').classList.toggle('hidden', mode !== 'chat');
 
-      if (mode === 'video') {
+      if (mode === 'seedream') {
+        document.getElementById('activeEndpointPill').textContent = 'Kie Seedream: api.kie.ai/api/v1/jobs/createTask';
+      } else if (mode === 'video') {
         document.getElementById('activeEndpointPill').textContent = 'Indos: api.indos.tech/v1/videos';
       } else {
         onProviderChange(mode);
@@ -543,7 +636,111 @@
       }
     }
 
-    // ASYNC VIDEO FUNCTIONS
+    // SEEDREAM 5.0 PRO FUNCTIONS
+    async function createSeedreamTask() {
+      const urlsRaw = document.getElementById('sdImageUrls').value.trim();
+      const image_urls = urlsRaw.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+      const prompt = document.getElementById('sdPrompt').value.trim();
+      const aspect_ratio = document.getElementById('sdAspect').value;
+      const quality = document.getElementById('sdQuality').value;
+      const output_format = document.getElementById('sdFormat').value;
+      const callBackUrl = document.getElementById('sdCallback').value.trim();
+      const nsfw_checker = document.getElementById('sdNsfw').value === 'true';
+      const customKey = document.getElementById('sdApiKey').value.trim();
+
+      if (prompt.length < 4) return alert('Prompt must be at least 4 characters');
+      if (image_urls.length === 0) return alert('Enter at least one image URL');
+
+      const btn = document.getElementById('sdCreateBtn');
+      const stage = document.getElementById('sdStage');
+      const status = document.getElementById('sdStatus');
+      btn.disabled = true;
+      status.textContent = 'Submitting Seedream task...';
+
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: 'kie_seedream',
+            mode: 'seedream_create',
+            prompt,
+            customKey,
+            seedream: {
+              image_urls,
+              aspect_ratio,
+              quality,
+              output_format,
+              callBackUrl: callBackUrl || undefined,
+              nsfw_checker
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Seedream createTask failed');
+        const tId = data?.data?.taskId;
+        if (tId) document.getElementById('sdTaskId').value = tId;
+        stage.innerHTML = `<pre class="raw-box">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+        status.textContent = `Task created: ${tId || 'OK'}`;
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
+        status.textContent = 'Error';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function querySeedreamTask() {
+      const taskId = document.getElementById('sdTaskId').value.trim();
+      const customKey = document.getElementById('sdApiKey').value.trim();
+      if (!taskId) return alert('Enter a Task ID');
+
+      const stage = document.getElementById('sdStage');
+      const status = document.getElementById('sdStatus');
+      const dl = document.getElementById('sdDownload');
+      status.textContent = 'Querying task...';
+
+      try {
+        const res = await fetch('/api/studio', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: 'kie_seedream',
+            mode: 'seedream_query',
+            customKey,
+            seedream: { taskId }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Query failed');
+
+        const state = data?.data?.state || data?.state;
+        let outUrl = null;
+        if (data?.data?.resultJson) {
+          try {
+            const parsedRes = JSON.parse(data.data.resultJson);
+            if (Array.isArray(parsedRes?.resultUrls) && parsedRes.resultUrls[0]) {
+              outUrl = parsedRes.resultUrls[0];
+            }
+          } catch (_) {}
+        }
+
+        if (outUrl) {
+          stage.innerHTML = `<img src="${outUrl}" alt="Seedream edited image" />`;
+          dl.href = outUrl;
+          dl.classList.remove('hidden');
+          status.textContent = `State: ${state || 'success'}`;
+        } else {
+          stage.innerHTML = `<pre class="raw-box">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+          status.textContent = `State: ${state || 'pending'}`;
+        }
+      } catch (err) {
+        stage.innerHTML = `<span style="color:#f87171">${escapeHtml(err.message)}</span>`;
+        status.textContent = 'Error';
+      }
+    }
+
+    // ASYNC VIDEO FUNCTIONS (Indos)
     async function createVideoJob() {
       const model = getModel('vidModel', 'vidCustomModel');
       const prompt = document.getElementById('vidPrompt').value.trim();
