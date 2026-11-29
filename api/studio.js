@@ -5,8 +5,8 @@ export default async function handler(req, res) {
 
   try {
     const {
-      provider = 'velona', // 'velona' | 'indos'
-      mode = 'image',     // 'image' | 'chat' | 'video_create' | 'video_status' | 'video_content' | 'video_delete'
+      provider = 'velona', // 'velona' | 'indos' | 'kie_seedream'
+      mode = 'image',     // 'image' | 'chat' | 'video_create' | 'video_status' | 'video_content' | 'video_delete' | 'seedream_create' | 'seedream_query'
       model,
       prompt,
       messages,
@@ -14,19 +14,28 @@ export default async function handler(req, res) {
       image,
       stream = false,
       customKey,
-      video = {}
+      video = {},
+      seedream = {}
     } = req.body || {};
 
     const isIndos = provider === 'indos';
+    const isSeedream = provider === 'kie_seedream';
+
     const apiKey =
       (customKey && customKey.trim()) ||
-      (isIndos ? process.env.INDOS_API_KEY : process.env.VELONA_API_KEY);
+      (isSeedream
+        ? process.env.KIE_API_KEY
+        : isIndos
+          ? process.env.INDOS_API_KEY
+          : process.env.VELONA_API_KEY);
 
     if (!apiKey) {
       return res.status(401).json({
-        error: isIndos
-          ? 'Indos API key missing. Set INDOS_API_KEY in Vercel or enter it in the UI.'
-          : 'Velona API key missing. Set VELONA_API_KEY in Vercel or enter it in the UI.'
+        error: isSeedream
+          ? 'Kie API key missing. Set KIE_API_KEY in Vercel Environment Variables or enter it in the UI.'
+          : isIndos
+            ? 'Indos API key missing. Set INDOS_API_KEY in Vercel or enter it in the UI.'
+            : 'Velona API key missing. Set VELONA_API_KEY in Vercel or enter it in the UI.'
       });
     }
 
@@ -36,7 +45,65 @@ export default async function handler(req, res) {
       ...(isIndos ? { 'x-api-key': apiKey } : {})
     };
 
-    // 1. IMAGE GENERATION / EDITING
+    // SEEDREAM 5.0 PRO - IMAGE TO IMAGE (/api/v1/jobs/createTask)
+    if (mode === 'seedream_create') {
+      const inputObj = {
+        prompt,
+        image_urls: Array.isArray(seedream?.image_urls) ? seedream.image_urls : [],
+        aspect_ratio: seedream?.aspect_ratio || '1:1',
+        quality: seedream?.quality || 'basic',
+        output_format: seedream?.output_format || 'png'
+      };
+      if (typeof seedream?.nsfw_checker === 'boolean') {
+        inputObj.nsfw_checker = seedream.nsfw_checker;
+      }
+
+      const taskBody = {
+        model: 'seedream/5-pro-image-to-image',
+        input: inputObj
+      };
+      if (seedream?.callBackUrl && seedream.callBackUrl.trim()) {
+        taskBody.callBackUrl = seedream.callBackUrl.trim();
+      }
+
+      const upstream = await fetch('https://api.kie.ai/api/v1/jobs/createTask', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(taskBody)
+      });
+
+      const rawText = await upstream.text();
+      let data;
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
+
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({
+          error: data?.msg || data?.message || 'Seedream createTask error',
+          details: data
+        });
+      }
+      return res.status(200).json(data);
+    }
+
+    if (mode === 'seedream_query') {
+      const taskId = encodeURIComponent(seedream?.taskId || '');
+      const upstream = await fetch(`https://api.kie.ai/api/v1/jobs/recordInfo?taskId=${taskId}`, {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${apiKey}` }
+      });
+      const rawText = await upstream.text();
+      let data;
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
+      if (!upstream.ok) {
+        return res.status(upstream.status).json({
+          error: data?.msg || data?.message || 'Seedream query failed',
+          details: data
+        });
+      }
+      return res.status(200).json(data);
+    }
+
+    // IMAGE GENERATION / EDITING (Velona & Indos)
     if (mode === 'image') {
       if (isIndos) {
         const indosPayload = {
@@ -103,7 +170,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // 2. ASYNC VIDEO JOBS (Indos /v1/videos)
+    // ASYNC VIDEO JOBS (Indos /v1/videos)
     if (mode === 'video_create') {
       const videoPayload = {
         model: model || 'xai/grok-imagine-video-1.5',
@@ -192,14 +259,14 @@ export default async function handler(req, res) {
       try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
       if (!upstream.ok) {
         return res.status(upstream.status).json({
-          error: data?.error?.message || data?.message || 'Delete failed (provider may not support delete)',
+          error: data?.error?.message || data?.message || 'Delete failed',
           details: data
         });
       }
       return res.status(200).json(data);
     }
 
-    // 3. CHAT / MULTIMODAL / VIDEO-PROMPT COMPLETION
+    // CHAT / MULTIMODAL COMPLETION
     if (mode === 'chat') {
       const targetUrl = isIndos
         ? 'https://api.indos.tech/v1/chat/completions'
@@ -226,7 +293,7 @@ export default async function handler(req, res) {
       }
 
       const chatPayload = {
-        model: model || (isIndos ? 'Alibaba/wan3.0-video' : 'deepseek/deepseek-v4-flash'),
+        model: model || (isIndos ? 'deepseek/deepseek-v4-flash' : 'deepseek/deepseek-v4-flash'),
         messages: builtMessages,
         stream: Boolean(stream)
       };
